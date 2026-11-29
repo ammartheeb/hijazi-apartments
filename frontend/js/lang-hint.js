@@ -2,8 +2,10 @@
  * تلميح تغيير اللغة (2026-11-28)
  * سهم ذهبي متقطع بحلقتين يشير إلى زر القائمة، مع فقاعة باللغة الأخرى:
  * الصفحة العربية تكتب "You can change the language here"، والإنجليزية «يمكنك تغيير اللغة من هنا».
- * - على الجوال فقط (حين يكون زر القائمة ظاهرًا)، ومرة واحدة في كل زيارة (sessionStorage).
- * - يظهر بعد ثانية من فتح الصفحة، يثبت ثانيتين، ثم يتلاشى ويُحذف من الصفحة.
+ * - على الجوال فقط (حين يكون زر القائمة ظاهرًا).
+ * - الصفحة الرئيسية: يظهر في كل مرة تُفتح. باقي الصفحات: أول صفحة منها فقط في كل زيارة (sessionStorage).
+ * - يظهر بعد ثانية من فتح الصفحة، يثبت 4 ثوانٍ، ثم يتلاشى ويُحذف من الصفحة.
+ * - فوق كل عناصر الصفحة (ومنها شريط التنقل) حتى يصل رأس السهم إلى الزر.
  * - يتحرك على opacity و transform فقط، بلا blur ولا backdrop-filter، ولا يمنع أي نقرة.
  * - يختفي فورًا عند التمرير أو فتح القائمة أو تغيير حجم الشاشة.
  */
@@ -11,7 +13,7 @@
     "use strict";
 
     var KEY = "hijaziLangHintShown";
-    var DELAY = 1000, FADE_IN = 700, STAY = 2000, FADE_OUT = 1400;
+    var DELAY = 1000, FADE_IN = 700, STAY = 4000, FADE_OUT = 1400;
 
     function alreadyShown() {
         try { return sessionStorage.getItem(KEY) === "1"; } catch (e) { return false; }
@@ -43,7 +45,7 @@
         var css = document.createElement("style");
         css.id = "langHintStyle";
         css.textContent =
-            ".lang-hint{position:fixed;z-index:1090;width:0;height:0;direction:ltr;pointer-events:none;opacity:0;" +
+            ".lang-hint{position:fixed;z-index:2147483000;width:0;height:0;direction:ltr;pointer-events:none;opacity:0;" +
             "font-family:'Segoe UI',Tahoma,Arial,sans-serif}" +
             ".lang-hint-arrow{position:absolute;left:-22px;top:-10px;overflow:visible}" +
             ".lang-hint.flip .lang-hint-arrow{left:-138px;transform:scaleX(-1)}" +
@@ -59,15 +61,21 @@
         document.head.appendChild(css);
     }
 
+    function isHomePage() {
+        var header = document.getElementById("sharedHeader");
+        return !!header && header.getAttribute("data-static-active") === "index";
+    }
+
     function show() {
-        if (alreadyShown()) return;
+        var home = isHomePage();
+        if (!home && alreadyShown()) return;
         var toggler = document.querySelector("#sharedHeader .navbar-toggler");
         if (!toggler) return;
         var r = toggler.getBoundingClientRect();
         // على الشاشات الكبيرة القائمة ظاهرة ولا يوجد زر؛ ولا نظهر إن نزل الزائر أو فتح القائمة
         if (!r.width || !r.height || r.bottom <= 0 || window.scrollY > 30 || toggler.getAttribute("aria-expanded") === "true") return;
 
-        markShown();
+        if (!home) markShown();
         injectStyle();
 
         var isAr = (document.documentElement.lang || "ar").toLowerCase().indexOf("ar") === 0;
@@ -92,7 +100,7 @@
 
         var cx = r.left + r.width / 2;
         box.style.left = cx + "px";
-        box.style.top = (r.bottom + 6) + "px";
+        box.style.top = (r.bottom + 2) + "px";
         document.body.appendChild(box);
 
         // الفقاعة عند ذيل السهم، داخل حدود الشاشة بهامش 12px
