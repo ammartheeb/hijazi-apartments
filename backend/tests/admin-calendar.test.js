@@ -39,12 +39,15 @@ test("admin has a card-based mobile booking table and phone-safe controls", () =
     assert.match(html, /max-height: calc\(100svh - 16px\)/);
 });
 
-test("admin calendar treats checkout as exclusive and hides finished conflicts", () => {
+test("admin calendar treats checkout as exclusive, shows past bookings and hides finished conflicts", () => {
     const html = readFrontendFile("admin.html");
 
     assert.match(html, /return start <= dateKey && dateKey < end;/);
     assert.match(html, /item\.end > todayStart/);
-    assert.match(html, /isPast \? \[\] : dayBookings/);
+    assert.match(html, /const activeDayBookings = dayBookings;/);
+    assert.match(html, /!isPast && activeDayBookings\.length > 1 \? "has-overlap"/);
+    assert.match(html, /\.mini-calendar-day\.is-booked\.is-past/);
+    assert.match(html, /data-calendar-jump/);
     assert.match(html, /يوم الخروج لا يُحسب ليلة/);
 });
 

@@ -3819,12 +3819,39 @@
             background: #f8fafc;
         }
 
-        .mini-calendar-day.is-past {
+        .mini-calendar-day.is-past:not(.is-booked) {
             color: rgba(52, 64, 84, .14) !important;
             background: rgba(248, 250, 252, .38) !important;
             box-shadow: none !important;
             opacity: 1;
             pointer-events: none;
+        }
+
+        /* الحجوزات الماضية بنفس لون المصدر، أخف قليلًا لتمييزها عن القادمة. */
+        .mini-calendar-day.is-booked.is-past {
+            opacity: .62;
+        }
+
+        .calendar-nav-button {
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+
+        .calendar-nav-button[data-calendar-today] {
+            min-width: max-content;
+        }
+
+        .calendar-month-jump {
+            min-width: 0;
+            min-height: 40px;
+            padding: 6px 10px !important;
+            border: 1px solid #d0d5dd !important;
+            border-radius: 10px !important;
+            color: #344054 !important;
+            background: #fff !important;
+            font: inherit;
+            font-size: 13px !important;
+            font-weight: 800;
         }
 
         .mini-calendar-day.is-today {
@@ -3926,6 +3953,15 @@
         @media (max-width: 760px) {
             .apartment-calendar-toolbar {
                 grid-template-columns: 1fr;
+            }
+
+            .apartment-calendar-toolbar .calendar-nav-group {
+                grid-column: 1 / -1;
+            }
+
+            .calendar-month-jump {
+                flex: 1;
+                min-height: 44px;
             }
 
             .calendar-nav-group {
@@ -5264,7 +5300,7 @@
                     <div class="admin-calendar-head">
                         <div>
                             <h3>تقويم إشغال الشقق</h3>
-                            <p>تقويم مستقل لكل شقة. يوم الخروج لا يُحسب ليلة ويمكن أن يبدأ فيه حجز جديد.</p>
+                            <p>تقويم مستقل لكل شقة يعرض الحجوزات السابقة والقادمة، والسابقة بلون أخف. يوم الخروج لا يُحسب ليلة ويمكن أن يبدأ فيه حجز جديد.</p>
                         </div>
 
                         <div class="calendar-legend" aria-label="دليل ألوان مصادر الحجوزات">
@@ -7610,7 +7646,7 @@
                     // checkOut حصري: الضيف يغادر صباح هذا اليوم.
                     return start <= dateKey && dateKey < end;
                 });
-                const activeDayBookings = isPast ? [] : dayBookings;
+                const activeDayBookings = dayBookings;
                 const sources = [...new Set(
                     activeDayBookings.map(booking => booking.source || "website")
                 )];
@@ -7623,7 +7659,8 @@
                     isPast ? "is-past" : "",
                     isToday ? "is-today" : "",
                     activeDayBookings.length ? "is-booked" : "",
-                    activeDayBookings.length > 1 ? "has-overlap" : ""
+                    // تعارضات الأيام الماضية انتهت، فلا تظهر عليها علامة التنبيه.
+                    !isPast && activeDayBookings.length > 1 ? "has-overlap" : ""
                 ].filter(Boolean).join(" ");
 
                 if (!activeDayBookings.length) {
@@ -7685,6 +7722,7 @@
                 year: "numeric",
                 timeZone: "UTC"
             }).format(monthStart);
+            const monthInputValue = `${monthStart.getUTCFullYear()}-${String(monthStart.getUTCMonth() + 1).padStart(2, "0")}`;
             const calendarBookings = visibleCalendarBookings();
             const cards = calendarApartments.map(apartment =>
                 renderApartmentMonthCard(
@@ -7703,6 +7741,14 @@
                     </div>
                     <h4>${escapeHtml(monthTitle)}</h4>
                     <div class="calendar-nav-group">
+                        <input
+                            class="calendar-month-jump"
+                            type="month"
+                            value="${escapeHtml(monthInputValue)}"
+                            data-calendar-jump
+                            aria-label="الانتقال إلى شهر محدد"
+                            title="الانتقال إلى شهر محدد"
+                        >
                         <button class="calendar-nav-button" type="button" data-calendar-today>الشهر الحالي</button>
                     </div>
                 </div>
@@ -7753,6 +7799,16 @@
                 );
 
                 openCalendarBookingDetails(booking);
+            });
+
+            // الانتقال المباشر إلى أي شهر سابق أو قادم.
+            calendarElement.addEventListener("change", event => {
+                const monthInput = event.target.closest("[data-calendar-jump]");
+
+                if (!monthInput || !/^\d{4}-\d{2}$/.test(monthInput.value)) return;
+
+                adminCalendar.monthStart = monthStartFor(monthInput.value);
+                renderAdminCalendar();
             });
 
             renderAdminCalendar();
