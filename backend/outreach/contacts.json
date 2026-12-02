@@ -272,5 +272,23 @@
     "source": "https://jamtjo.com/contact-us/",
     "checked": "2026-12-02",
     "note": "Amman; medical tourism association (partner rather than client)"
+  },
+  {
+    "org": "Theraway Jordan",
+    "email": "info@theraway.com",
+    "type": "agency",
+    "lang": "ar",
+    "source": "https://therawayjo.com/en/contact",
+    "checked": "2026-12-02",
+    "note": "Amman; plans and coordinates medical care in Jordan; site in Arabic, English and Kurdish (Iraqi patients)"
+  },
+  {
+    "org": "إشفاء",
+    "email": "info@eshfaa.net",
+    "type": "agency",
+    "lang": "ar",
+    "source": "https://www.eshfaa.com/en/contact-us/",
+    "checked": "2026-12-02",
+    "note": "Digital medical tourism company (analysis, radiology, surgery coordination)"
   }
 ]
