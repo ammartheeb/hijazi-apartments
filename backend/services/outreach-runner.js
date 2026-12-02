@@ -180,7 +180,19 @@ function createOutreachRunner({
         return (a.modifiedCount || 0) + (b.modifiedCount || 0);
     }
 
-    return { run, unsubscribe, isValidUnsubscribe, restoreUnsubscribes, enabled };
+    /* إلغاء خلال دقيقتين من الإرسال = برنامج فحص روابط، مش إنسان. */
+    async function restoreScannerUnsubscribes(stoppedBefore, windowMs = 2 * 60 * 1000) {
+        const rows = await Record.find({ status: "stopped", stopReason: "unsubscribe" },
+            { email: 1, firstSentAt: 1, followupSentAt: 1, stoppedAt: 1 }).lean();
+        const quick = rows.filter(row => row.stoppedAt && [row.firstSentAt, row.followupSentAt].some(at => {
+            if (!at) return false;
+            const gap = new Date(row.stoppedAt) - new Date(at);
+            return gap >= 0 && gap <= windowMs;
+        })).map(row => row.email);
+        return quick.length ? restoreUnsubscribes(quick, stoppedBefore) : 0;
+    }
+
+    return { run, unsubscribe, isValidUnsubscribe, restoreUnsubscribes, restoreScannerUnsubscribes, enabled };
 }
 
 module.exports = { createOutreachRunner, BREVO_URL };

@@ -84,7 +84,7 @@ function fakeRecordModel() {
     });
     return {
         rows,
-        find: () => ({ lean: async () => [...rows.values()] }),
+        find: query => ({ lean: async () => [...rows.values()].filter(row => !query || match(row, query)) }),
         countDocuments: async query => [...rows.values()].filter(row => match(row, query)).length,
         create: async doc => {
             if (rows.has(doc.email)) throw Object.assign(new Error("dup"), { code: 11000 });
@@ -178,4 +178,15 @@ test("restoring mistaken unsubscribes puts each record back where it was, once",
     assert.equal(Record.rows.get("b@x.org").stopReason, "");
     assert.equal(Record.rows.get("c@x.org").status, "stopped", "a real unsubscribe after the cutoff stays");
     assert.equal(await runner.restoreUnsubscribes(["a@x.org", "b@x.org"], cutoff), 0, "second boot changes nothing");
+});
+
+test("unsubscribes within two minutes of sending (link scanners) are restored; later ones stay", async () => {
+    const Record = fakeRecordModel();
+    const runner = createOutreachRunner({ Record, contacts: [], env: { BREVO_API_KEY: "k" }, log: () => {} });
+    const sent = new Date("2026-11-25T06:08:39Z");
+    Record.rows.set("bot@x.org", { email: "bot@x.org", status: "stopped", stopReason: "unsubscribe", firstSentAt: sent, followupSentAt: null, stoppedAt: new Date(sent.getTime() + 22000) });
+    Record.rows.set("human@x.org", { email: "human@x.org", status: "stopped", stopReason: "unsubscribe", firstSentAt: sent, followupSentAt: null, stoppedAt: new Date(sent.getTime() + 3600000) });
+    assert.equal(await runner.restoreScannerUnsubscribes(new Date("2026-12-03T00:00:00Z")), 1);
+    assert.equal(Record.rows.get("bot@x.org").status, "sent");
+    assert.equal(Record.rows.get("human@x.org").status, "stopped");
 });

@@ -229,11 +229,16 @@ if (require.main === module) mongoose
         runScheduledBookingReminders().catch((error) => {
             console.log("INITIAL BOOKING REMINDER ERROR:", error.message);
         });
-        /* 2026-12-02: إلغاءات اشتراك ما عملها إنسان (فحص روابط آلي بعد ثواني من الوصول، أو ضغطة المالك بالغلط على أذربيجان). */
-        await outreachRunner.restoreUnsubscribes(
-            ["amman@mission.mfa.gov.az", "emb_jo@mfa.gov.ua", "iomamman@iom.int", "jorpio@unrwa.org"],
-            new Date("2026-12-03T00:00:00Z")
-        ).then(count => count && console.log(`OUTREACH restored ${count} unsubscribes`))
+        /* 2026-12-02: إلغاءات اشتراك ما عملها إنسان (فحص روابط آلي بعد ثواني من الوصول، أو ضغطة المالك بالغلط على أذربيجان).
+           الهند رجعت بطلب المالك. وأي إلغاء صار خلال دقيقتين من الإرسال قبل الإصلاح كمان برجع. */
+        const outreachRestoreCutoff = new Date("2026-12-03T00:00:00Z");
+        await Promise.all([
+            outreachRunner.restoreUnsubscribes(
+                ["amman@mission.mfa.gov.az", "emb_jo@mfa.gov.ua", "iomamman@iom.int", "jorpio@unrwa.org", "admin.amman@mea.gov.in"],
+                outreachRestoreCutoff
+            ),
+            outreachRunner.restoreScannerUnsubscribes(outreachRestoreCutoff)
+        ]).then(([listed, scanned]) => (listed || scanned) && console.log(`OUTREACH restored ${listed + scanned} unsubscribes`))
             .catch(error => console.log("OUTREACH RESTORE ERROR:", error.message));
         outreachRunner.run().catch((error) => {
             console.log("INITIAL OUTREACH ERROR:", error.message);
