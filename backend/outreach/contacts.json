@@ -165,7 +165,9 @@
     "type": "embassy",
     "lang": "en",
     "source": "https://international.visitjordan.com/page/18/embassies/",
-    "checked": "2026-11-21"
+    "checked": "2026-11-21",
+    "skip": true,
+    "skipReason": "soft bounce on both emails, 2026-11-25 and 2026-12-02"
   },
   {
     "org": "UNRWA",
@@ -189,7 +191,9 @@
     "type": "un",
     "lang": "en",
     "source": "https://jordan.un.org/en/contact-us",
-    "checked": "2026-11-21"
+    "checked": "2026-11-21",
+    "skip": true,
+    "skipReason": "soft bounce on both emails, 2026-11-25 and 2026-12-02"
   },
   {
     "org": "Embassy of Indonesia in Amman",

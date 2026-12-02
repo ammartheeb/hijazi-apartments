@@ -76,6 +76,8 @@ function fakeRecordModel() {
         if (key === "$or") return value.some(q => match(row, q));
         if (value && typeof value === "object" && !(value instanceof Date)) {
             if ("$gte" in value) return row[key] && row[key] >= value.$gte;
+            if ("$lt" in value) return row[key] && row[key] < value.$lt;
+            if ("$in" in value) return value.$in.includes(row[key]);
             if ("$ne" in value) return row[key] !== value.$ne && row[key] !== undefined;
         }
         return (row[key] ?? null) === value;
@@ -98,6 +100,11 @@ function fakeRecordModel() {
             Object.assign(row, update.$set || {});
             if (update.$push) row.messageIds.push(update.$push.messageIds);
             return { modifiedCount: 1 };
+        },
+        updateMany: async (query, update) => {
+            const hit = [...rows.values()].filter(r => match(r, query));
+            hit.forEach(row => Object.assign(row, update.$set || {}));
+            return { modifiedCount: hit.length };
         },
         deleteOne: async query => {
             const row = [...rows.values()].find(r => match(r, query));
@@ -155,4 +162,20 @@ test("runner does nothing without a Brevo key, when paused, or outside sending h
     assert.equal(await make({}).run(new Date("2026-11-23T07:00:00Z")), null);
     assert.equal(await make({ BREVO_API_KEY: "k", OUTREACH_PAUSED: "true" }).run(new Date("2026-11-23T07:00:00Z")), null);
     assert.equal(await make({ BREVO_API_KEY: "k" }).run(new Date("2026-11-27T07:00:00Z")), null);
+});
+
+test("restoring mistaken unsubscribes puts each record back where it was, once", async () => {
+    const Record = fakeRecordModel();
+    const runner = createOutreachRunner({ Record, contacts: [], env: { BREVO_API_KEY: "k", OUTREACH_UNSUBSCRIBE_SECRET: "s" }, log: () => {} });
+    const sentAt = new Date("2026-11-25T06:00:00Z");
+    Record.rows.set("a@x.org", { email: "a@x.org", status: "stopped", stopReason: "unsubscribe", stoppedAt: new Date("2026-12-02T12:00:00Z"), firstSentAt: sentAt, followupSentAt: new Date("2026-12-02T06:00:00Z") });
+    Record.rows.set("b@x.org", { email: "b@x.org", status: "stopped", stopReason: "unsubscribe", stoppedAt: new Date("2026-11-25T06:01:00Z"), firstSentAt: sentAt, followupSentAt: null });
+    Record.rows.set("c@x.org", { email: "c@x.org", status: "stopped", stopReason: "unsubscribe", stoppedAt: new Date("2026-12-05T06:01:00Z"), firstSentAt: sentAt, followupSentAt: null });
+    const cutoff = new Date("2026-12-03T00:00:00Z");
+    assert.equal(await runner.restoreUnsubscribes(["A@x.org", "b@x.org", "c@x.org"], cutoff), 2);
+    assert.equal(Record.rows.get("a@x.org").status, "followed_up");
+    assert.equal(Record.rows.get("b@x.org").status, "sent");
+    assert.equal(Record.rows.get("b@x.org").stopReason, "");
+    assert.equal(Record.rows.get("c@x.org").status, "stopped", "a real unsubscribe after the cutoff stays");
+    assert.equal(await runner.restoreUnsubscribes(["a@x.org", "b@x.org"], cutoff), 0, "second boot changes nothing");
 });

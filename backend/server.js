@@ -160,13 +160,36 @@ const outreachRunner = createOutreachRunner({
     notifyOwner: sendOutreachSummaryEmail
 });
 
+const UNSUBSCRIBE_INVALID_TEXT = "This link is not valid. Reply to our email and we will remove you.\nالرابط غير صالح. ردّوا على رسالتنا وسنحذفكم من القائمة.";
+
+/* GET ما بيلغي شي: برامج فحص الروابط بالسفارات والمنظمات بتفتح كل رابط بالإيميل لحالها،
+   فكانت تلغي اشتراك الجهة بدون ما حدا يضغط. الإلغاء بس بـ POST: زر بالصفحة، أو زر الإلغاء بالجيميل (One-Click). */
+function outreachUnsubscribePage(email) {
+    const safe = escapeHtml(email);
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="color-scheme" content="dark"><title>HIJAZI Apartments</title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#14120f;color:#fff;font-family:'Segoe UI',Tahoma,Arial,sans-serif;padding:16px;box-sizing:border-box}.card{max-width:440px;width:100%;background:#1d1b17;border:1px solid #3b352a;border-top:3px solid #d4a017;border-radius:18px;padding:26px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14);text-align:center;line-height:1.7}h1{font-size:19px;margin:0 0 10px;color:#f1c75b}p{margin:0 0 14px;color:#e8e2d6;font-size:15px}.ar{direction:rtl}button{font:inherit;font-weight:700;color:#fff;border:0;border-radius:14px;padding:12px 22px;cursor:pointer;background:linear-gradient(135deg,#d4a017,#8a6508)}small{display:block;margin-top:14px;color:#a99f8c}</style></head>
+<body><main class="card"><h1>Unsubscribe / إلغاء الاشتراك</h1>
+<p>Stop emails from HIJAZI Apartments to <b dir="ltr">${safe}</b>?</p>
+<p class="ar">هل تريدون إيقاف رسائل شقق حجازي المفروشة إلى هذا العنوان؟</p>
+<form method="post"><button type="submit">Unsubscribe · إلغاء الاشتراك</button></form>
+<small>If you did not mean to unsubscribe, just close this page. / إن لم تقصدوا ذلك، أغلقوا الصفحة فقط.</small></main></body></html>`;
+}
+
+function handleOutreachUnsubscribeGet(req, res) {
+    const email = String(req.query.e || "");
+    if (!outreachRunner.isValidUnsubscribe(email, req.query.t)) {
+        return res.status(400).type("text/plain; charset=utf-8").send(UNSUBSCRIBE_INVALID_TEXT);
+    }
+    res.set("Cache-Control", "no-store").type("html").send(outreachUnsubscribePage(email));
+}
+
 async function handleOutreachUnsubscribe(req, res) {
     const ok = await outreachRunner.unsubscribe(req.query.e, req.query.t).catch(() => false);
     res.status(ok ? 200 : 400).type("text/plain; charset=utf-8").send(ok
         ? "You have been unsubscribed. We will not email you again.\nتم إلغاء الاشتراك، ولن نراسلكم مجددًا.\n\nHIJAZI Apartments"
-        : "This link is not valid. Reply to our email and we will remove you.\nالرابط غير صالح. ردّوا على رسالتنا وسنحذفكم من القائمة.");
+        : UNSUBSCRIBE_INVALID_TEXT);
 }
-app.get("/outreach/unsubscribe", handleOutreachUnsubscribe);
+app.get("/outreach/unsubscribe", handleOutreachUnsubscribeGet);
 app.post("/outreach/unsubscribe", handleOutreachUnsubscribe);
 
 /* قبول JSON فقط في طلبات الكتابة */
@@ -206,6 +229,12 @@ if (require.main === module) mongoose
         runScheduledBookingReminders().catch((error) => {
             console.log("INITIAL BOOKING REMINDER ERROR:", error.message);
         });
+        /* 2026-12-02: إلغاءات اشتراك ما عملها إنسان (فحص روابط آلي بعد ثواني من الوصول، أو ضغطة المالك بالغلط على أذربيجان). */
+        await outreachRunner.restoreUnsubscribes(
+            ["amman@mission.mfa.gov.az", "emb_jo@mfa.gov.ua", "iomamman@iom.int", "jorpio@unrwa.org"],
+            new Date("2026-12-03T00:00:00Z")
+        ).then(count => count && console.log(`OUTREACH restored ${count} unsubscribes`))
+            .catch(error => console.log("OUTREACH RESTORE ERROR:", error.message));
         outreachRunner.run().catch((error) => {
             console.log("INITIAL OUTREACH ERROR:", error.message);
         });

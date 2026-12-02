@@ -209,3 +209,27 @@ test("calendar token rotation requires admin and explicit confirmation; audit ha
     assert.ok(!JSON.stringify(activity).includes(newToken));
     assert.ok(!(await response.text()).includes(newToken));
 });
+test("outreach unsubscribe: opening the link only asks; the button (POST) unsubscribes", async () => {
+    const OutreachRecord = require("../models/OutreachRecord");
+    const { unsubscribeToken } = require("../services/outreach");
+    const originalUpdate = OutreachRecord.updateOne;
+    const writes = [];
+    OutreachRecord.updateOne = async (...args) => { writes.push(args); return { modifiedCount: 1 }; };
+    process.env.OUTREACH_SECRET = "local-outreach-secret";
+    try {
+        const url = `${base}/outreach/unsubscribe?e=a%40x.org&t=${unsubscribeToken("a@x.org", "local-outreach-secret")}`;
+        const page = await originalFetch(url);
+        assert.equal(page.status, 200);
+        const html = await page.text();
+        assert.match(html, /<form method="post">/);
+        assert.equal(writes.length, 0, "a link scanner opening the URL changes nothing");
+        assert.equal((await originalFetch(`${base}/outreach/unsubscribe?e=a%40x.org&t=wrong`)).status, 400);
+        const done = await originalFetch(url, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "List-Unsubscribe=One-Click" });
+        assert.equal(done.status, 200);
+        assert.equal(writes.length, 1);
+        assert.equal(writes[0][1].$set.status, "stopped");
+    } finally {
+        OutreachRecord.updateOne = originalUpdate;
+        delete process.env.OUTREACH_SECRET;
+    }
+});

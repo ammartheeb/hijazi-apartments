@@ -163,7 +163,24 @@ function createOutreachRunner({
         return true;
     }
 
-    return { run, unsubscribe, enabled };
+    function isValidUnsubscribe(email, token) {
+        const clean = normalizeEmail(email);
+        return Boolean(clean && secret() && verifyUnsubscribeToken(clean, token, secret()));
+    }
+
+    /* ترجيع جهات انلغى اشتراكها بالغلط (برامج فحص الروابط أو ضغطة منّا)، مرة وحدة: بس اللي توقفت قبل stoppedBefore. */
+    async function restoreUnsubscribes(emails, stoppedBefore) {
+        const list = emails.map(normalizeEmail).filter(Boolean);
+        const base = { email: { $in: list }, status: "stopped", stopReason: "unsubscribe", stoppedAt: { $lt: stoppedBefore } };
+        const reset = { stoppedAt: null, stopReason: "" };
+        const [a, b] = await Promise.all([
+            Record.updateMany({ ...base, followupSentAt: { $ne: null } }, { $set: { ...reset, status: "followed_up" } }),
+            Record.updateMany({ ...base, followupSentAt: null, firstSentAt: { $ne: null } }, { $set: { ...reset, status: "sent" } })
+        ]);
+        return (a.modifiedCount || 0) + (b.modifiedCount || 0);
+    }
+
+    return { run, unsubscribe, isValidUnsubscribe, restoreUnsubscribes, enabled };
 }
 
 module.exports = { createOutreachRunner, BREVO_URL };
