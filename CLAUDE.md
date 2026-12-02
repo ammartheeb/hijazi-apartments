@@ -159,6 +159,9 @@ Done (2026-11-21, later, pushed to `main`):
 
 - Later the same day: header/scrollbar, nav font, footer, booking amenities panel and photo viewer fixes; then a phone review of the booking page, a smaller WhatsApp widget (dimming removed) and Turnstile in the background (see Conventions).
 
+Trial only (2026-12-02, branch `claude/sleepy-davinci-pv1b2a`, not on `main`, nothing live changed):
+- A homepage design experiment in the scroll-story style of the open-source Reactive Resume landing page, in the site's dark glass and gold look: facts gather into the living-room photo, hospital distances step through on a pinned scene with a road-distance ruler, room photos peel off one by one (swipe carousel on phones), amenities, pay-on-arrival receipt, FAQ. Files in `experiments/scroll-lab/` on that branch (outside `frontend/`, never deployed); private preview https://claude.ai/artifact/VtLJpLMEkk7rVuBiNd5bre. The owner sees it as an experiment that may be developed later; do not ship any of it without his go-ahead, and measure scrolling (phone emulation, 4x CPU) first.
+
 Search Console (2026-11-20, from the owner's screenshots): all 22 sitemap URLs indexed, 0 not indexed. One URL outside the sitemap is "crawled, currently not indexed" (probably a booking URL with parameters); harmless unless it is one of the main pages.
 
 Search Console findings (2026-11-12): 10 indexed, 8 not. 4 redirects and 2 alternate-canonical are normal; Soft 404 was the API; `faq.html` "crawled, not indexed" was last crawled 2026-06-16 (old version). Sitemap was last read 2026-11-05 with 11 URLs. On this domain property the sitemap must be submitted as the full URL `https://www.hijazi-apartments.com/sitemap.xml`.
