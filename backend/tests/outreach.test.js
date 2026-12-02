@@ -190,3 +190,27 @@ test("unsubscribes within two minutes of sending (link scanners) are restored; l
     assert.equal(Record.rows.get("bot@x.org").status, "sent");
     assert.equal(Record.rows.get("human@x.org").status, "stopped");
 });
+
+test("agency email: 10% commission paid after the stay, 20+ apartments, every hospital, prices, opt-out", () => {
+    for (const lang of ["ar", "en"]) {
+        for (const kind of ["first", "followup"]) {
+            const { subject, text, html } = buildOutreachEmail(contact("a@x.org", { lang, type: "agency", org: "Org <b>" }), kind, "https://api.example/u?t=1");
+            assert.match(subject, /10%/);
+            assert.match(text, /10%/);
+            assert.match(text, /20/);
+            assert.doesNotMatch(text, /\b8 (apartments|شقق)/);
+            assert.ok(text.includes("https://api.example/u?t=1"));
+            assert.ok(text.includes("+962 78 900 0444"));
+            assert.ok(!html.includes("<b>"));
+            assert.doesNotMatch(text, /netflix|youtube|families only|كهرباء/i);
+            if (kind === "first") {
+                for (const price of ["3,250", "2,500", "2,000"]) assert.ok(text.includes(price));
+                const hospitals = lang === "ar"
+                    ? ["التخصصي", "الشميساني", "فلسطين", "الاستشاري", "الحدائق", "الإسلامي", "الحسين للسرطان", "العربي الطبي", "الخالدي", "الجامعة الأردنية", "مستشفى الأردن", "العبدلي"]
+                    : ["Specialty", "Shmeisani", "Palestine", "Istishari", "Gardens", "Islamic", "King Hussein", "Arab Medical", "Khalidi", "Jordan University", "Jordan Hospital", "Abdali"];
+                for (const name of hospitals) assert.ok(text.includes(name), `${lang} ${name}`);
+                assert.match(text, lang === "ar" ? /بعد إقامة الضيف/ : /paid after the guest's stay/);
+            }
+        }
+    }
+});

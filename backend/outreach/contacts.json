@@ -218,5 +218,59 @@
     "lang": "en",
     "source": "https://international.visitjordan.com/page/18/embassies/",
     "checked": "2026-11-21"
+  },
+  {
+    "org": "Marathon Libya",
+    "email": "Sales@Marathonlibya.ly",
+    "type": "agency",
+    "lang": "ar",
+    "source": "https://marathonlibya.ly/service/17",
+    "checked": "2026-12-02",
+    "note": "Benghazi, Libya; health tourism service (aimed at the EU)"
+  },
+  {
+    "org": "شركة خطوات للخدمات اللوجستية والاستشارية",
+    "email": "info@slcc.ly",
+    "type": "agency",
+    "lang": "ar",
+    "source": "http://www.slcc.ly/contact.php",
+    "checked": "2026-12-02",
+    "note": "Libya; medical tourism with accommodation and transport"
+  },
+  {
+    "org": "كولمار للخدمات اللوجستية",
+    "email": "info@colmarlogistics.com",
+    "type": "agency",
+    "lang": "ar",
+    "source": "https://www.colmarlogistics.com/contact-hospital-in-jordanar.html",
+    "checked": "2026-12-02",
+    "note": "Amman; medical tourism, airport reception, accommodation for patients"
+  },
+  {
+    "org": "MedXJordan",
+    "email": "info@medxjordan.com",
+    "type": "agency",
+    "lang": "ar",
+    "source": "https://www.medxjordan.com/en/contact-us/",
+    "checked": "2026-12-02",
+    "note": "Amman; medical tourism, travel and accommodation; names Iraq, Yemen, Libya, Gulf (email behind Cloudflare protection, decoded from the page)"
+  },
+  {
+    "org": "JOMEDIX",
+    "email": "info@auxsupport.com",
+    "type": "agency",
+    "lang": "ar",
+    "source": "https://auxsupport.com/contact-us/",
+    "checked": "2026-12-02",
+    "note": "Amman intermediary; treatment visa, airport, accommodation; names Yemen, Sudan, Libya (email decoded from the page)"
+  },
+  {
+    "org": "الجمعية الأردنية للسياحة العلاجية",
+    "email": "health@jamtjo.com",
+    "type": "agency",
+    "lang": "ar",
+    "source": "https://jamtjo.com/contact-us/",
+    "checked": "2026-12-02",
+    "note": "Amman; medical tourism association (partner rather than client)"
   }
 ]

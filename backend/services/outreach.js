@@ -14,7 +14,7 @@ const MONTHLY_PAGE_EN = `${SITE_URL}/apartments-monthly-amman-en.html`;
 const MONTHLY_PAGE_AR = `${SITE_URL}/apartments-monthly-amman.html`;
 const PHONE = "+962 78 900 0444";
 const REPLY_EMAIL = "info@hijazi-apartments.com";
-const CONTACT_TYPES = new Set(["embassy", "un", "ngo", "rights"]);
+const CONTACT_TYPES = new Set(["embassy", "un", "ngo", "rights", "agency"]);
 
 function ammanParts(now) {
     const parts = new Intl.DateTimeFormat("en-GB", {
@@ -138,8 +138,8 @@ const COPY = {
             rights: "We are writing about housing for visiting researchers, delegations and teams working in Jordan."
         },
         facts: [
-            "HIJAZI Apartments rents fully furnished apartments in Shmeisani, Amman, next to Abdali. We have 8 apartments of the same type in one building, so a whole team can stay together.",
-            "Each apartment is 220 m² with 3 bedrooms (one master), 3 bathrooms, a living room, a guest room, an equipped kitchen and a laundry room, and sleeps up to 7–8 people. It has fiber internet, central heating, 5 air conditioners and a dedicated indoor parking space, with free housekeeping."
+            "HIJAZI Apartments rents fully furnished apartments in Shmeisani, Amman, next to Abdali. We have more than 20 apartments of very different sizes, so a whole team can stay with us.",
+            "Our premium apartments are 220 m² with 3 bedrooms (one master), 3 bathrooms, a living room, a guest room, an equipped kitchen and a laundry room, and sleeps up to 7–8 people. It has fiber internet, central heating, 5 air conditioners and a dedicated indoor parking space, with free housekeeping."
         ],
         ratesTitle: "Long-stay rates for the whole apartment:",
         rates: [
@@ -169,8 +169,8 @@ const COPY = {
             rights: "تحية طيبة، نتواصل معكم بخصوص سكن الباحثين والوفود والفرق الزائرة العاملة في الأردن."
         },
         facts: [
-            "شقق حجازي المفروشة تؤجر شققًا مفروشة بالكامل في الشميساني بعمّان، بجانب العبدلي. لدينا 8 شقق من النوع نفسه في مبنى واحد، فيمكن للفريق أن يقيم معًا.",
-            "مساحة كل شقة 220 م²، فيها 3 غرف نوم (إحداها ماستر)، و3 حمامات، وصالة، وغرفة ضيوف، ومطبخ مجهز، وغرفة غسيل، وتتسع لـ 7 إلى 8 أشخاص. وفيها إنترنت فايبر، وتدفئة مركزية، و5 مكيفات، وموقف سيارة داخلي خاص، مع خدمة تنظيف مجانية."
+            "شقق حجازي المفروشة تؤجر شققًا مفروشة بالكامل في الشميساني بعمّان، بجانب العبدلي. لدينا أكثر من 20 شقة بأحجام مختلفة جدًا، فيمكن للفريق كله أن يقيم لدينا.",
+            "مساحة شققنا الفاخرة 220 م²، فيها 3 غرف نوم (إحداها ماستر)، و3 حمامات، وصالة، وغرفة ضيوف، ومطبخ مجهز، وغرفة غسيل، وتتسع لـ 7 إلى 8 أشخاص. وفيها إنترنت فايبر، وتدفئة مركزية، و5 مكيفات، وموقف سيارة داخلي خاص، مع خدمة تنظيف مجانية."
         ],
         ratesTitle: "أسعار الإقامة الطويلة للشقة كاملة:",
         rates: [
@@ -187,7 +187,66 @@ const COPY = {
     }
 };
 
+/* رسالة المكاتب (سياحة علاجية وتسهيل طبي): نص المالك 2026-12-02. العمولة 10% بعد إقامة الضيف والتأكد أنه جاء عن طريق المكتب.
+   أوقات المستشفيات من القياسات المنشورة بالموقع (خرائط جوجل وOpenStreetMap، نوفمبر 2026). */
+const AGENCY_COPY = {
+    ar: {
+        subject: "شراكة لإقامة المرضى ومرافقيهم في عمّان، بعمولة 10%",
+        greeting: "السادة فريق {org} المحترمين،",
+        body: [
+            "تحية طيبة، وبعد،",
+            "نحن شقق حجازي المفروشة في منطقة الشميساني بعمّان، القريبة من أهم المستشفيات. لدينا أكثر من 20 شقة بأحجام مختلفة جدًا تناسب جميع الأعداد، من المريض ومرافق واحد إلى العائلة الكبيرة.",
+            "نعرض عليكم التعاون في إسكان المرضى ومرافقيهم الذين ترسلونهم إلى الأردن، مقابل عمولة قدرها 10% من قيمة كل حجز يصلنا عن طريقكم. تُدفع العمولة بعد إقامة الضيف والتأكد من أنه جاء عن طريقكم.",
+            "ما نقدمه لمرضاكم:\n- شققنا الفاخرة مساحتها 220 مترًا مربعًا، فيها 3 غرف نوم و3 حمامات، وتتسع لسبعة أو ثمانية أشخاص.\n- خصم 50% على التحاليل المخبرية و30% على الأشعة، وخصم يصل إلى 15% في مستشفيات عمّان، نرتبه بأنفسنا مع الأطباء.\n- كراسٍ متحركة للتنقل بين الموقف والشقة، وموقف داخلي خاص، وتنظيف مجاني، وإنترنت فايبر، ومطبخ مجهز وغرفة غسيل.\n- لا دفع ولا عربون قبل الوصول، ويمكن إلغاء الحجز أو تعديله مجانًا.",
+            "أسعار شهرية للإقامات الطويلة:\n- شهر واحد: 3,250 دينارًا\n- حجز 6 أشهر: 2,500 دينار شهريًا\n- حجز سنة: 2,000 دينار شهريًا",
+            "المستشفيات القريبة منا:\n- مشيًا على الأقدام: المستشفى التخصصي 8 دقائق، ومستشفى الشميساني 13 دقيقة، ومستشفى فلسطين 20 دقيقة.\n- بالسيارة: المستشفى الاستشاري نحو 4 دقائق، ومستشفى الحدائق نحو 5 دقائق، والمستشفى الإسلامي نحو 6 دقائق، ومركز الحسين للسرطان نحو 6 دقائق، والمركز العربي الطبي نحو 6 دقائق، ومستشفى الخالدي نحو 6 دقائق، ومستشفى الجامعة الأردنية نحو 6 دقائق، ومستشفى الأردن نحو 7 دقائق، ومستشفى العبدلي نحو 7 دقائق.\n- الأوقات تقريبية، وتختلف بالسيارة حسب الازدحام.",
+            `للتواصل السريع على واتساب: ${PHONE}\nالموقع: ${SITE_URL}/apartments-medical-amman.html`
+        ],
+        signature: "مع خالص التحية،\nشقق حجازي المفروشة، عمّان\nشارع يوسف بن تاشفين، الشميساني، عمّان، الأردن",
+        followupSubject: "متابعة: {subject}",
+        followupBody: "متابعة قصيرة لرسالتنا الأسبوع الماضي: نعرض على مكتبكم عمولة 10% عن كل مريض أو مرافق يقيم لدينا عن طريقكم، تُدفع بعد إقامته. لدينا أكثر من 20 شقة مفروشة بأحجام مختلفة في الشميساني بعمّان، قرب أهم المستشفيات، مع خصومات على التحاليل والأشعة والمستشفيات، ولا دفع قبل الوصول. إذا كنتم قد رددتم، شكرًا لكم، ونرجو تجاهل هذه الرسالة.",
+        optOut: COPY.ar.optOut
+    },
+    en: {
+        subject: "Partnership: housing your patients and their companions in Amman, 10% commission",
+        greeting: "Dear {org} team,",
+        body: [
+            "We are HIJAZI Apartments in Shmeisani, Amman, close to the city's main hospitals. We have more than 20 furnished apartments of very different sizes, suitable for any group, from one patient with a companion to a large family.",
+            "We would like to host the patients and companions you send to Jordan, and we offer a 10% commission on every booking that comes through you. The commission is paid after the guest's stay, once we confirm the guest came through you.",
+            "What your patients get:\n- Our premium apartments are 220 m² with 3 bedrooms and 3 bathrooms, sleeping 7 to 8 people.\n- 50% off laboratory tests, 30% off radiology and up to 15% at hospitals in Amman, which we arrange ourselves with the doctors.\n- Wheelchairs between the car park and the apartment, a private indoor parking space, free housekeeping, fiber internet, an equipped kitchen and a laundry room.\n- No payment or deposit before arrival, and free cancellation or changes.",
+            "Monthly rates for long stays:\n- 1 month: 3,250 JOD\n- 6-month booking: 2,500 JOD per month\n- 12-month booking: 2,000 JOD per month",
+            "Hospitals near us:\n- On foot: the Specialty Hospital 8 minutes, Shmeisani Hospital 13 minutes, Palestine Hospital 20 minutes.\n- By car: Istishari Hospital about 4 minutes, Gardens Hospital about 5, the Islamic Hospital about 6, King Hussein Cancer Center about 6, Arab Medical Center about 6, Al Khalidi Hospital about 6, Jordan University Hospital about 6, Jordan Hospital about 7, Abdali Hospital about 7.\n- Times are approximate; by car they depend on traffic.",
+            `WhatsApp: ${PHONE}\nWebsite: ${SITE_URL}/apartments-medical-amman-en.html`
+        ],
+        signature: "Kind regards,\nHIJAZI Apartments, Amman\nYoussef Ben Tashfin St., Shmeisani, Amman, Jordan",
+        followupSubject: "Follow-up: {subject}",
+        followupBody: "A short follow-up on our message last week: we offer your office a 10% commission on every patient or companion who stays with us through you, paid after the stay. We have more than 20 furnished apartments of different sizes in Shmeisani, Amman, close to the main hospitals, with discounts on lab tests, radiology and hospitals, and no payment before arrival. If you have already replied, thank you, and please ignore this note.",
+        optOut: COPY.en.optOut
+    }
+};
+
+function renderEmail(blocks, subject, lang) {
+    const text = blocks.join("\n\n");
+    const dir = lang === "ar" ? "rtl" : "ltr";
+    const html = `<div dir="${dir}" style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#222">` +
+        blocks.map(block => `<p>${escapeHtml(block).replace(/\n/g, "<br>")
+            .replace(/(https:\/\/[^\s<]+)/g, '<a href="$1">$1</a>')}</p>`).join("") +
+        "</div>";
+    return { subject, text, html };
+}
+
+function buildAgencyEmail(contact, kind, optOutUrl) {
+    const copy = AGENCY_COPY[contact.lang] || AGENCY_COPY.en;
+    const greeting = copy.greeting.replace("{org}", contact.org);
+    const blocks = kind === "followup"
+        ? [greeting, copy.followupBody, copy.body[copy.body.length - 1], copy.signature, `${copy.optOut}\n${optOutUrl}`]
+        : [greeting, ...copy.body, copy.signature, `${copy.optOut}\n${optOutUrl}`];
+    const subject = kind === "followup" ? copy.followupSubject.replace("{subject}", copy.subject) : copy.subject;
+    return renderEmail(blocks, subject, contact.lang);
+}
+
 function buildOutreachEmail(contact, kind, optOutUrl) {
+    if (contact.type === "agency") return buildAgencyEmail(contact, kind, optOutUrl);
     const copy = COPY[contact.lang] || COPY.en;
     const baseSubject = copy.subject[contact.type];
     const greeting = copy.greeting.replace("{org}", contact.org);
@@ -200,14 +259,7 @@ function buildOutreachEmail(contact, kind, optOutUrl) {
     const subject = kind === "followup"
         ? copy.followupSubject.replace("{subject}", baseSubject)
         : baseSubject;
-    const text = blocks.join("\n\n");
-    const dir = contact.lang === "ar" ? "rtl" : "ltr";
-    const html = `<div dir="${dir}" style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#222">` +
-        blocks.map(block => `<p>${escapeHtml(block).replace(/\n/g, "<br>")
-            .replace(/(https:\/\/[^\s<]+)/g, '<a href="$1">$1</a>')}</p>`).join("") +
-        "</div>";
-
-    return { subject, text, html };
+    return renderEmail(blocks, subject, contact.lang);
 }
 
 module.exports = {
