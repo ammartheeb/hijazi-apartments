@@ -1,0 +1,574 @@
+<title>HIJAZI Scroll Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=Noto+Kufi+Arabic:wght@600;800&family=Noto+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one scroll story for a guest coming to Amman. Facts gather into the living room in the hero, the hospital
+   distances step through while pinned, the rooms peel off one by one, then what every apartment has, how paying works
+   (a printed receipt), questions and the booking call. HIJAZI look: dark ground, glass, gold accents; photos and the
+   receipt are the only light surfaces. */
+:root{
+  --bg:#14120f; --surface:#1d1b17; --panel:#25221d; --line:#3b352a; --line-2:#4d4535;
+  --ink:#ffffff; --ink-2:#d9d2c3; --ink-3:#a39a88;
+  --gold:#d4a017; --gold-2:#f1c75b; --gold-grad:linear-gradient(135deg,#d4a017,#8a6508);
+  --glass:rgba(0,0,0,.22); --glass-line:rgba(255,255,255,.2); --glass-hi:inset 0 1px 0 rgba(255,255,255,.18);
+  --paper:#fdfcf8; --paper-ink:#1d1b17;
+  --graphite:rgba(241,199,91,.18);
+  --f-display:"Noto Kufi Arabic","Noto Sans Arabic",Tahoma,sans-serif;
+  --f-body:"Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+  --f-num:"Barlow Semi Condensed","Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,monospace;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --gutter:max(16px,env(safe-area-inset-left,0px));
+  --header:64px;
+  --shadow-photo:0 1px 2px rgba(0,0,0,.5),0 40px 80px -30px rgba(0,0,0,.9);
+  color-scheme:dark;
+}
+@media (min-width:640px){:root{--gutter:max(32px,env(safe-area-inset-left,0px))}}
+@media (min-width:1024px){:root{--gutter:max(40px,env(safe-area-inset-left,0px))}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.65;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg)}
+img{max-width:100%;display:block}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--gold-2);outline-offset:3px;border-radius:8px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{padding-left:var(--gutter);padding-right:max(var(--gutter),env(safe-area-inset-right,0px))}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+.gold{color:var(--gold-2)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:46px;padding:0 22px;border-radius:15px;font:600 15px/1 var(--f-body);text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .2s var(--ease)}
+.btn:hover{transform:translateY(-1px)}
+.btn-gold{background:var(--gold-grad);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 30px -12px rgba(212,160,23,.6)}
+.btn-glass{background:var(--glass);color:var(--ink);border-color:var(--glass-line);box-shadow:var(--glass-hi)}
+.btn-hero{height:54px;padding:0 26px;font-size:16px}
+
+/* Header */
+.site-header{position:fixed;top:env(safe-area-inset-top,0px);inset-inline:0;z-index:50;height:var(--header);display:flex;align-items:center;justify-content:space-between;gap:16px;background:linear-gradient(var(--bg) 45%,rgba(20,18,15,0))}
+.logo{font:600 21px/1 var(--f-num);white-space:nowrap;letter-spacing:.02em;text-decoration:none;color:var(--gold-2);direction:ltr}
+.top-nav{display:none;gap:4px}
+.top-nav a{font:500 14px/1 var(--f-body);color:var(--ink-3);text-decoration:none;padding:10px 12px;border-radius:10px}
+.top-nav a:hover,.top-nav a[aria-current="true"]{color:var(--ink)}
+.top-nav a[aria-current="true"]{color:var(--gold-2)}
+.header-cta{height:38px;padding:0 16px;font-size:14px;border-radius:12px}
+.scene-now{font:500 13px/1 var(--f-body);color:var(--ink-2)}
+.progress{position:absolute;inset-inline:0;bottom:0;height:2px;background:rgba(255,255,255,.06)}
+.progress span{display:block;height:100%;background:var(--gold);transform-origin:right;transform:scaleX(var(--sp,0))}
+@media (min-width:1024px){.top-nav{display:flex}.scene-now{display:none}}
+@media (max-width:520px){.logo{font-size:18px}.header-cta{padding:0 12px;white-space:nowrap}.scene-now{display:none}}
+
+[data-pin]{position:relative}
+.stage{position:sticky;top:0;height:100svh;overflow:clip}
+
+/* ============ 00 HERO ============ */
+#top{height:170vh}
+@media (min-width:900px){#top{height:220vh}}
+.hero .stage{--e:clamp(0,(var(--p,0) - .03)/.5,1);--pw:min(80vw,46svh);--ph:calc(var(--pw)*.6667);--pt:calc(var(--header) + 150px + var(--ph)/2)}
+@media (min-width:900px){.hero .stage{--pw:min(34vw,72svh);--pt:50%}}
+.guides{position:absolute;inset:0;pointer-events:none;color:var(--graphite)}
+.guides span{position:absolute;background:currentColor}
+.g-v{top:9vh;bottom:9vh;width:1px;transform:scaleY(var(--ld,0));transition:transform 1.6s var(--ease)}
+.g-h{left:3vw;right:3vw;height:1px;transform:scaleX(var(--ld,0));transition:transform 1.8s var(--ease) .3s}
+.g-v.a{left:calc(50% - var(--pw)/2)} .g-v.b{left:calc(50% + var(--pw)/2);transition-delay:.15s}
+.g-h.a{top:calc(var(--pt) - var(--ph)/2)} .g-h.b{top:calc(var(--pt) + var(--ph)/2);transition-delay:.45s}
+.g-ring{position:absolute;top:var(--pt);left:50%;width:calc(var(--pw)*1.6);aspect-ratio:1;border:1px solid currentColor;border-radius:50%;background:none!important;transform:translate(-50%,-50%) scale(calc(.9 + var(--ld,0)*.1));opacity:calc(var(--ld,0)*.8);transition:opacity 2.4s ease 1s,transform 2.4s var(--ease) 1s}
+.dim-tag{position:absolute;top:calc(var(--pt) - var(--ph)/2 - 22px);left:calc(50% + var(--pw)/2 + 10px);font:500 11px/1 var(--f-mono);letter-spacing:.04em;color:var(--ink-3);opacity:var(--ld,0);transition:opacity 1s 1.4s;white-space:nowrap}
+@media (max-width:899px){.dim-tag{display:none}}
+
+.fragments{position:absolute;inset:0;pointer-events:none;opacity:.85;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent 200px,#000 260px,#000 calc(100% - 340px),transparent calc(100% - 270px));
+          mask-image:linear-gradient(to bottom,transparent 0,transparent 200px,#000 260px,#000 calc(100% - 340px),transparent calc(100% - 270px))}
+@media (min-width:900px){.fragments{-webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent 100px,#000 180px,#000 calc(100% - 240px),transparent calc(100% - 160px));mask-image:linear-gradient(to bottom,transparent 0,transparent 100px,#000 180px,#000 calc(100% - 240px),transparent calc(100% - 160px))}}
+.frag{position:absolute;left:50%;top:50%;white-space:nowrap;will-change:transform,opacity;
+  transform:translate(-50%,-50%)
+    translate(calc(var(--x) + (var(--tx) - var(--x))*var(--e) + var(--mx,0)*var(--z)*-26px),
+              calc(var(--y) + (var(--ty) - var(--y))*var(--e) + var(--my,0)*var(--z)*-18px))
+    rotate(calc(var(--r)*(1 - var(--e))))
+    scale(calc(var(--s) - var(--e)*.45));
+  opacity:clamp(0,1 - var(--e)*1.25,1);transition:transform .9s var(--ease)}
+.k-big{font:500 clamp(22px,var(--fs,2.6vw),50px)/1 var(--f-num);color:var(--ink-2)}
+.k-ar{font:800 clamp(16px,var(--fs,1.9vw),34px)/1.25 var(--f-display);color:var(--ink-2)}
+.k-gold{font:800 clamp(16px,var(--fs,1.9vw),34px)/1.25 var(--f-display);color:var(--gold-2)}
+.k-pill{font:600 14px/1 var(--f-body);padding:10px 14px;border-radius:999px;background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--glass-hi);color:var(--ink)}
+.k-pill.gold-fill{background:var(--gold-grad);border-color:transparent}
+.k-mono{font:500 12px/1 var(--f-mono);letter-spacing:.04em;color:var(--ink-3)}
+@media (max-width:899px){.frag.wide-only{display:none}}
+
+.hero-photo{position:absolute;top:var(--pt);left:50%;width:var(--pw);aspect-ratio:3/2;max-width:100%;border-radius:4px;box-shadow:var(--shadow-photo);overflow:hidden;outline:1px solid rgba(241,199,91,.35);outline-offset:6px;
+  transform:translate(-50%,-50%) scale(calc(.6 + var(--e)*.4)) rotate(calc((1 - var(--e))*-4deg));transition:transform .45s var(--ease)}
+.hero-photo img{width:100%;height:100%;object-fit:cover;filter:saturate(calc(.4 + var(--e)*.6))}
+
+.headline{position:absolute;top:50%;display:none;margin:0;font:800 clamp(30px,3.3vw,62px)/1.2 var(--f-display);text-wrap:balance}
+.headline.start{left:calc(50% + var(--pw)/2 + 3vw);right:var(--gutter);transform:translateY(-50%)}
+.headline.end{right:calc(50% + var(--pw)/2 + 3vw);left:var(--gutter);text-align:left;color:var(--gold-2);transform:translate(calc((1 - var(--e))*-5vw),-50%);opacity:clamp(0,(var(--e) - .35)*3,1);transition:transform .45s var(--ease)}
+.headline small{display:block;font:500 clamp(14px,1.05vw,18px)/1.5 var(--f-body);color:var(--ink-3);margin-top:12px}
+.headline-m{position:absolute;inset-inline:var(--gutter);top:calc(var(--header) + 10px);margin:0;font:800 clamp(28px,8.4vw,44px)/1.25 var(--f-display);text-wrap:balance}
+.headline-m span{color:var(--gold-2)}
+@media (min-width:900px){.headline{display:block}.headline-m{display:none}}
+
+.hero-foot{position:absolute;inset-inline:var(--gutter);bottom:clamp(20px,4vh,40px);z-index:2;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px}
+.hero-foot p{margin:0;max-width:30em;color:var(--ink-2);font-size:15px;line-height:1.6;text-wrap:pretty}
+@media (min-width:900px){.hero-foot p{font-size:clamp(16px,1.1vw,18px);max-width:min(28em,calc(50vw - var(--pw)/2 - 6vw))}}
+.cta-group{display:flex;gap:10px;flex-wrap:wrap}
+
+/* Scene titles */
+.scene-title{margin:0;font:800 clamp(28px,3.6vw,52px)/1.3 var(--f-display);text-wrap:balance}
+.scene-lede{margin:12px 0 0;max-width:34em;color:var(--ink-2);font-size:clamp(15px,1.05vw,17px);text-wrap:pretty}
+.note{font-size:13px;color:var(--ink-3)}
+
+/* ============ 01 HOSPITALS ============ */
+#hospitals{height:300vh}
+@media (min-width:900px){#hospitals{height:360vh}}
+.hosp .stage{display:grid;align-content:center;gap:18px;padding-top:calc(var(--header) + 4px);padding-bottom:16px}
+@media (min-width:900px){.hosp .stage{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:6vw;align-items:center}}
+.hosp-copy,.hosp-visual{min-width:0}
+.hosp-copy{display:grid;gap:16px}
+.big{display:flex;align-items:flex-end;gap:16px}
+.big b{display:inline-grid;font:500 clamp(96px,14vw,230px)/.8 var(--f-num);font-variant-numeric:tabular-nums;color:var(--ink)}
+.big b span{grid-area:1/1;opacity:0;transform:translateY(16%);transition:opacity .35s var(--ease),transform .45s var(--ease)}
+.big .unit{display:inline-grid;padding-bottom:.4em}
+.big .unit span{grid-area:1/1;opacity:0;transition:opacity .35s var(--ease);font:800 clamp(16px,1.4vw,22px)/1.4 var(--f-display);color:var(--gold-2)}
+.big .unit span small{display:block;font:500 14px/1.5 var(--f-body);color:var(--ink-2)}
+.hosp[data-step="0"] [data-s="0"],.hosp[data-step="1"] [data-s="1"],.hosp[data-step="2"] [data-s="2"],.hosp[data-step="3"] [data-s="3"]{opacity:1;transform:none}
+.rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.rows li{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;min-height:54px;padding:8px 2px;border-bottom:1px solid var(--line);color:var(--ink-3);transition:color .3s;font-size:15px}
+.rows .dot{width:8px;height:8px;border-radius:50%;background:var(--line-2);transition:background .3s,transform .3s}
+.rows .meta{font:500 15px/1 var(--f-num);direction:ltr}
+.hosp[data-step="0"] .rows li:nth-child(1),.hosp[data-step="1"] .rows li:nth-child(2),.hosp[data-step="2"] .rows li:nth-child(3),.hosp[data-step="3"] .rows li:nth-child(4){color:var(--ink)}
+.hosp[data-step="0"] .rows li:nth-child(1) .dot,.hosp[data-step="1"] .rows li:nth-child(2) .dot,.hosp[data-step="2"] .rows li:nth-child(3) .dot,.hosp[data-step="3"] .rows li:nth-child(4) .dot{background:var(--gold-2);transform:scale(1.3)}
+/* Distance ruler: road distance from the building, to scale (0 to 3.5 km) */
+.ruler{position:relative;background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--glass-hi);border-radius:22px;padding:22px 22px 18px}
+.ruler h3{margin:0 0 4px;font:800 16px/1.4 var(--f-display)}
+.track{position:relative;height:150px;margin-top:10px;direction:ltr}
+.axis{position:absolute;left:0;right:0;bottom:28px;height:1px;background:var(--line-2)}
+.tick{position:absolute;bottom:14px;transform:translateX(-50%);font:500 12px/1 var(--f-num);color:var(--ink-3)}
+.tick::before{content:"";position:absolute;left:50%;bottom:16px;width:1px;height:8px;background:var(--line-2)}
+.home{position:absolute;left:0;bottom:22px;width:13px;height:13px;border-radius:3px;background:var(--gold-2);transform:translateX(-50%)}
+.mk{position:absolute;bottom:28px;left:var(--at);width:0;height:calc(var(--h)*1px);transition:height .5s var(--ease)}
+.mk::before{content:"";position:absolute;left:-.5px;bottom:0;width:1px;height:100%;background:var(--line-2);transition:background .3s}
+.mk i{position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:50%;background:var(--panel);border:2px solid var(--line-2);transition:background .3s,border-color .3s}
+.mk span{position:absolute;bottom:calc(100% + 10px);left:0;transform:translateX(-50%);white-space:nowrap;font:600 12px/1.3 var(--f-body);color:var(--ink-3);direction:rtl;text-align:center;transition:color .3s}
+.mk.flip span{transform:translateX(-85%)}
+.hosp[data-step="0"] .mk[data-s="0"] i,.hosp[data-step="1"] .mk[data-s="1"] i,.hosp[data-step="2"] .mk[data-s="2"] i,.hosp[data-step="3"] .mk[data-s="3"] i{background:var(--gold-2);border-color:var(--gold-2)}
+.hosp[data-step="0"] .mk[data-s="0"] span,.hosp[data-step="1"] .mk[data-s="1"] span,.hosp[data-step="2"] .mk[data-s="2"] span,.hosp[data-step="3"] .mk[data-s="3"] span{color:var(--ink)}
+.hosp[data-step="0"] .mk[data-s="0"]::before,.hosp[data-step="1"] .mk[data-s="1"]::before,.hosp[data-step="2"] .mk[data-s="2"]::before,.hosp[data-step="3"] .mk[data-s="3"]::before{background:var(--gold-2)}
+.meter{height:2px;background:var(--line);border-radius:2px;overflow:hidden}
+.meter span{display:block;height:100%;background:var(--gold);transform-origin:right;transform:scaleX(var(--p,0))}
+@media (max-width:899px){.hosp .scene-lede{display:none}.big b{font-size:min(30vw,15svh)}.ruler{padding:16px 16px 12px}.track{height:150px}.rows li{min-height:46px}}
+
+/* ============ 02 ROOMS ============ */
+#rooms{padding-top:96px}
+.rooms-head{padding-bottom:26px}
+.deck{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px var(--gutter) 24px;margin:0;list-style:none;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.deck li{flex:0 0 82%;scroll-snap-align:center;min-width:0}
+.deck figure{margin:0}
+.deck .photo{aspect-ratio:4/3;border-radius:4px;overflow:hidden;box-shadow:var(--shadow-photo);cursor:zoom-in;background:var(--surface)}
+.deck .photo img{width:100%;height:100%;object-fit:cover}
+.deck figcaption{margin-top:12px;display:flex;gap:10px;align-items:baseline;font-weight:600}
+.deck figcaption b{font:500 15px/1 var(--f-num);color:var(--gold-2)}
+.deck-ctrl{display:flex;gap:8px;padding-top:4px}
+.icon-btn{width:44px;height:44px;border-radius:12px;border:1px solid var(--glass-line);background:var(--glass);box-shadow:var(--glass-hi);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.icon-btn svg{width:20px;height:20px}
+.index-list{display:none}
+@media (max-width:899px){.rooms .stage{position:static;height:auto;overflow:visible}}
+@media (min-width:900px){
+  #rooms{height:420vh;padding-top:0}
+  .rooms .stage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:5vw;align-items:center;padding-top:var(--header)}
+  .rooms-head{padding:0}
+  .deck{display:block;position:relative;overflow:visible;padding:0;height:min(62svh,40vw)}
+  .deck li{position:absolute;inset:0;margin:auto;width:min(100%,calc(min(62svh,40vw)*1.333));height:fit-content;
+    transform:translateX(calc(var(--off,0)*-115%)) translateY(calc((var(--i) - var(--step-f,0))*-10px)) rotate(calc(var(--off,0)*-14deg + var(--tilt)));
+    opacity:calc(1 - var(--off,0)*.9);transition:transform .5s var(--ease),opacity .4s;z-index:calc(20 - var(--i))}
+  .deck figcaption,.deck-ctrl{display:none}
+  .index-list{display:block;list-style:none;margin:26px 0 0;padding:0;border-top:1px solid var(--line)}
+  .index-list li{display:grid;grid-template-columns:34px 1fr;align-items:center;min-height:48px;border-bottom:1px solid var(--line);color:var(--ink-3);font-size:15px;transition:color .3s}
+  .index-list li b{font:500 14px/1 var(--f-num)}
+  .index-list li.on{color:var(--ink)}
+  .index-list li.on b{color:var(--gold-2)}
+}
+
+/* ============ 03 EVERY APARTMENT ============ */
+.every{padding-block:120px 40px}
+.figures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:36px;border-top:1px solid var(--line);padding-top:26px}
+.figures div{min-width:0}
+.figures b{display:block;font:500 clamp(48px,8vw,128px)/.9 var(--f-num);font-variant-numeric:tabular-nums;direction:ltr;text-align:right}
+.figures b sup{font-size:.4em;color:var(--gold-2)}
+.figures span{display:block;margin-top:10px;color:var(--ink-2);font-size:14px;line-height:1.5}
+.panels{display:grid;gap:16px;margin-top:56px}
+@media (min-width:900px){.panels{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}}
+.glass{background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--glass-hi);border-radius:22px;padding:8px 22px}
+.glass h3{margin:16px 0 4px;font:800 17px/1.4 var(--f-display);color:var(--gold-2)}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:grid;grid-template-columns:22px 1fr;gap:12px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.list li:last-child{border-bottom:0}
+.list svg{width:20px;height:20px;color:var(--gold-2);margin-top:4px}
+.list strong{display:block;font-weight:600}
+.list span{color:var(--ink-2);font-size:14px}
+
+/* ============ 04 PAY ============ */
+.pay{padding-block:110px 40px}
+.pay-grid{display:grid;gap:36px;align-items:center}
+@media (min-width:900px){.pay-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6vw}}
+.pay-grid>*{min-width:0}
+.receipt{background:var(--paper);color:var(--paper-ink);font-family:var(--f-mono);font-size:14px;line-height:1.6;padding:26px 24px 30px;max-width:420px;width:100%;justify-self:center;box-shadow:var(--shadow-photo);transform:rotate(-1.2deg);position:relative;
+  -webkit-mask:linear-gradient(#000,#000) top/100% calc(100% - 10px) no-repeat,radial-gradient(circle at 8px 0,transparent 6px,#000 6.5px) bottom/16px 10px repeat-x;
+          mask:linear-gradient(#000,#000) top/100% calc(100% - 10px) no-repeat,radial-gradient(circle at 8px 0,transparent 6px,#000 6.5px) bottom/16px 10px repeat-x}
+.receipt h3{margin:0;text-align:center;font:600 18px/1 var(--f-num);letter-spacing:.12em;direction:ltr}
+.receipt .sub{text-align:center;font-family:var(--f-body);font-size:13px;color:#6b6457;margin:6px 0 14px}
+.receipt dl{margin:0;border-top:1px dashed #b9b2a2;padding-top:12px;display:grid;gap:10px}
+.receipt dl div{display:flex;justify-content:space-between;gap:16px}
+.receipt dt{font-family:var(--f-body);color:#6b6457}
+.receipt dd{margin:0;font-family:var(--f-body);font-weight:600;text-align:left}
+.receipt .total{border-top:1px dashed #b9b2a2;margin-top:14px;padding-top:12px;display:flex;justify-content:space-between;font-family:var(--f-body);font-weight:700;font-size:16px}
+.stamp{position:absolute;left:16px;top:58px;transform:rotate(-12deg);border:2px solid #8a6508;color:#8a6508;border-radius:8px;padding:4px 10px;font:700 13px/1.3 var(--f-body);opacity:.85}
+
+/* ============ FAQ ============ */
+.faq{padding-block:110px 40px}
+.faq-grid{display:grid;gap:26px}
+@media (min-width:900px){.faq-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:5vw}}
+.faq details{border-bottom:1px solid var(--line)}
+.faq details:first-child{border-top:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:62px;padding:10px 2px;font:800 16px/1.5 var(--f-display)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary i{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--glass-line);position:relative}
+.faq summary i::before,.faq summary i::after{content:"";position:absolute;inset:50% 7px auto;height:1.5px;background:var(--gold-2);transform:translateY(-50%)}
+.faq summary i::after{transform:translateY(-50%) rotate(90deg);transition:transform .3s var(--ease)}
+.faq details[open] summary i::after{transform:translateY(-50%) rotate(0)}
+.faq .answer{margin:0 0 18px;color:var(--ink-2);font-size:15px;line-height:1.75;padding-inline-start:14px;border-inline-start:2px solid var(--gold)}
+
+/* ============ CLOSING ============ */
+.closing{padding-block:120px 60px;text-align:center}
+.closing h2{margin:0 auto;max-width:14em;font:800 clamp(34px,6vw,96px)/1.2 var(--f-display);text-wrap:balance}
+.closing h2 span{color:var(--gold-2)}
+.closing p{color:var(--ink-2);max-width:32em;margin:20px auto 0}
+.closing .cta-group{justify-content:center;margin-top:26px}
+.contact{display:flex;gap:10px 24px;justify-content:center;flex-wrap:wrap;margin-top:18px;font:500 15px/1.4 var(--f-num);color:var(--ink-2)}
+.contact span{direction:ltr;user-select:all}
+
+footer{border-top:1px solid var(--line);padding-block:36px calc(36px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:13px;color:var(--ink-3)}
+
+dialog.lb{border:0;padding:0;background:transparent;max-width:min(1200px,94vw);max-height:92svh;color:var(--ink)}
+dialog.lb::backdrop{background:rgba(10,9,7,.9)}
+dialog.lb img{max-height:84svh;width:auto;margin:auto;border-radius:4px}
+dialog.lb .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:10px;font-weight:600}
+
+@media (prefers-reduced-motion:reduce){
+  .hero .stage{--e:1}
+  .frag,.hero-photo,.headline,.deck li,.big b span{transition:none}
+}
+</style>
+
+<a class="sr-only" href="#main">انتقل إلى المحتوى</a>
+
+<header class="site-header wrap">
+  <a class="logo" href="#top" aria-label="HIJAZI Apartments الرئيسية">HIJAZI Apartments</a>
+  <nav class="top-nav" aria-label="مشاهد الصفحة">
+    <a href="#hospitals">المستشفيات</a>
+    <a href="#rooms">الشقة من جوّا</a>
+    <a href="#every">المميزات</a>
+    <a href="#pay">الدفع</a>
+    <a href="#faq">أسئلة</a>
+  </nav>
+  <span class="scene-now" id="sceneNow" aria-live="polite">البداية</span>
+  <a class="btn btn-gold header-cta" href="https://wa.me/962789000444" target="_blank" rel="noopener">احجز الآن</a>
+  <div class="progress" aria-hidden="true"><span id="sp"></span></div>
+</header>
+
+<main id="main">
+
+<!-- 00 HERO -->
+<section id="top" class="hero" data-pin data-scene-name="البداية" aria-labelledby="hero-title">
+  <div class="stage" id="heroStage">
+    <div class="guides" aria-hidden="true"><span class="g-v a"></span><span class="g-v b"></span><span class="g-h a"></span><span class="g-h b"></span><span class="g-ring"></span></div>
+    <span class="dim-tag" aria-hidden="true">220 m² · 3 BR · 3 BA</span>
+    <div class="fragments" aria-hidden="true" id="fragments"></div>
+    <div class="hero-photo"><img src="img/hero.webp" alt="صالة إحدى شقق حجازي المفروشة في الشميساني" width="1200" height="800" fetchpriority="high"></div>
+
+    <h1 id="hero-title" class="sr-only">شقق مفروشة في عمّان قرب المستشفيات</h1>
+    <p class="headline start" aria-hidden="true">شقق مفروشة<br>في عمّان<small>الشميساني، بجانب العبدلي</small></p>
+    <p class="headline end" aria-hidden="true">قرب<br>المستشفيات</p>
+    <p class="headline-m" aria-hidden="true">شقق مفروشة في عمّان <span>قرب المستشفيات</span></p>
+
+    <div class="hero-foot">
+      <p>شقق مفروشة وفندقية للإيجار اليومي والشهري في الشميساني، مناسبة للإقامة الطبية والتنفيذية وللعائلات والعوائل، والمستشفى التخصصي على بعد 8 دقائق مشيًا.</p>
+      <div class="cta-group">
+        <a class="btn btn-gold btn-hero" href="#rooms">شوف الشقق</a>
+        <a class="btn btn-glass btn-hero" href="#hospitals">كم تبعد المستشفيات؟</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 01 HOSPITALS -->
+<section id="hospitals" class="hosp" data-pin data-step="0" data-scene-name="المستشفيات" aria-labelledby="hosp-title">
+  <div class="stage wrap">
+    <div class="hosp-copy">
+      <h2 class="scene-title" id="hosp-title">كم تبعد المستشفيات عن شققنا؟</h2>
+      <p class="scene-lede">قسناها على خرائط Google من باب البناية، مشيًا وبالسيارة. وقت السيارة بيتغير حسب الأزمة.</p>
+      <div class="big" aria-live="polite">
+        <b class="num"><span data-s="0">8</span><span data-s="1">6</span><span data-s="2">7</span><span data-s="3">7</span></b>
+        <span class="unit">
+          <span data-s="0">دقائق مشيًا<small>المستشفى التخصصي</small></span>
+          <span data-s="1">دقائق بالسيارة<small>المستشفى الإسلامي</small></span>
+          <span data-s="2">دقائق بالسيارة<small>مستشفى الأردن</small></span>
+          <span data-s="3">دقائق بالسيارة<small>مستشفى العبدلي</small></span>
+        </span>
+      </div>
+      <ul class="rows">
+        <li><span class="dot"></span><span>المستشفى التخصصي</span><span class="meta">8 min · 650 m</span></li>
+        <li><span class="dot"></span><span>المستشفى الإسلامي</span><span class="meta">6 min · 2.3 km</span></li>
+        <li><span class="dot"></span><span>مستشفى الأردن</span><span class="meta">7 min · 3.4 km</span></li>
+        <li><span class="dot"></span><span>مستشفى العبدلي</span><span class="meta">7 min · 3.1 km</span></li>
+      </ul>
+      <div class="meter" aria-hidden="true"><span></span></div>
+    </div>
+    <div class="hosp-visual">
+      <div class="ruler">
+        <h3>مسافة الطريق من البناية</h3>
+        <span class="note">بالمقياس، من 0 إلى 3.5 كم. التخصصي مشيًا، والباقي بالسيارة.</span>
+        <div class="track" aria-hidden="true">
+          <div class="axis"></div><div class="home"></div>
+          <span class="tick" style="left:0">0</span><span class="tick" style="left:28.57%">1</span><span class="tick" style="left:57.14%">2</span><span class="tick" style="left:85.71%">3 km</span>
+          <div class="mk" data-s="0" style="--at:18.57%;--h:96"><i></i><span>التخصصي</span></div>
+          <div class="mk" data-s="1" style="--at:65.71%;--h:66"><i></i><span>الإسلامي</span></div>
+          <div class="mk flip" data-s="3" style="--at:88.57%;--h:36"><i></i><span>العبدلي</span></div>
+          <div class="mk flip" data-s="2" style="--at:97.14%;--h:100"><i></i><span>الأردن</span></div>
+        </div>
+        <p class="note" style="margin:6px 0 0">الأوقات تقريبية من Google Maps، نوفمبر 2026.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 ROOMS -->
+<section id="rooms" class="rooms" data-pin data-scene-name="الشقة من جوّا" aria-labelledby="rooms-title">
+  <div class="stage">
+    <div class="rooms-head wrap">
+      <h2 class="scene-title" id="rooms-title">220 م² من جوّا</h2>
+      <p class="scene-lede">صور حقيقية من شققنا: 3 غرف نوم منها ماستر، 3 حمامات، صالة، غرفة ضيوف، مطبخ مجهز وغرفة غسيل.</p>
+      <ol class="index-list" id="indexList"></ol>
+    </div>
+    <div class="wrap">
+      <ul class="deck" id="deck" tabindex="0" aria-label="صور الغرف"></ul>
+      <div class="deck-ctrl">
+        <button class="icon-btn" id="prev" type="button" aria-label="السابق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button class="icon-btn" id="next" type="button" aria-label="التالي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 EVERY APARTMENT -->
+<section id="every" class="every wrap" data-scene-name="المميزات" aria-labelledby="every-title">
+  <h2 class="scene-title" id="every-title">كل شقة فيها</h2>
+  <div class="figures">
+    <div><b data-count="220">220<sup>m²</sup></b><span>مساحة كل شقة</span></div>
+    <div><b>7–8</b><span>أشخاص تتسع</span></div>
+    <div><b data-count="5">5</b><span>مكيفات تبريد وتدفئة</span></div>
+  </div>
+  <div class="panels">
+    <div class="glass">
+      <h3>الخدمات</h3>
+      <ul class="list">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/></svg><div><strong>إنترنت Fiber عالي السرعة</strong><span>شبكة Wi-Fi مستقلة لكل شقة، بتغطية كاملة في كل الغرف.</span></div></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v18M5 7l14 10M19 7L5 17"/></svg><div><strong>تدفئة مركزية</strong><span>في جميع الشقق.</span></div></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 17V9l7-4 7 4v8M3 17h18M8 17v-4h8v4"/></svg><div><strong>موقف سيارة مخصص</strong><span>موقف داخلي مؤمَّن لكل شقة على الأقل.</span></div></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 20l6-6M14 4l6 6-8 8-6-6z"/></svg><div><strong>تنظيف دوري مجاني</strong><span>يومًا بعد يوم في المعتاد، دون رسوم.</span></div></li>
+      </ul>
+    </div>
+    <div class="glass">
+      <h3>للإقامة الطبية</h3>
+      <ul class="list">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg><div><strong>خصم 50% على التحاليل في المختبرات</strong><span>نرتّبه لك عن طريقنا بالتواصل المباشر مع الأطباء.</span></div></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg><div><strong>خصم 30% على الأشعة</strong><span>اسألنا قبل موعدك.</span></div></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg><div><strong>خصم يصل إلى 15% في جميع مستشفيات عمّان</strong><span>حسب المستشفى.</span></div></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="5" r="1.8"/><path d="M10 8v6h6l2 5M10 11h5"/><path d="M8 12a5 5 0 1 0 7 6"/></svg><div><strong>كراسي متحركة مجانًا</strong><span>لنقل النزيل بين الكراج وباب الشقة.</span></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 04 PAY -->
+<section id="pay" class="pay wrap" data-scene-name="الدفع" aria-labelledby="pay-title">
+  <div class="pay-grid">
+    <div>
+      <h2 class="scene-title" id="pay-title">ما بتدفع ولا قرش قبل ما توصل</h2>
+      <p class="scene-lede">بتدفع عند الوصول نقدًا أو بتحويل بنكي أو CliQ، وبأي عملة. والحجز بتقدر تلغيه أو تعدّله مجانًا، بس خبّرنا بدري على واتساب.</p>
+    </div>
+    <div class="receipt" role="group" aria-label="ملخص الدفع">
+      <h3>HIJAZI APARTMENTS</h3>
+      <p class="sub">ملخص الدفع</p>
+      <dl>
+        <div><dt>قبل الوصول</dt><dd>لا شيء</dd></div>
+        <div><dt>طريقة الدفع</dt><dd>نقدًا · تحويل · CliQ</dd></div>
+        <div><dt>العملة</dt><dd>أي عملة</dd></div>
+        <div><dt>تأمين مسترد</dt><dd>200 دينار</dd></div>
+        <div><dt>الإلغاء أو التعديل</dt><dd>مجاني</dd></div>
+      </dl>
+      <div class="total"><span>التأمين</span><span>يرجع عند المغادرة</span></div>
+      <span class="stamp">الدفع عند الوصول</span>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="faq wrap" data-scene-name="أسئلة" aria-labelledby="faq-title">
+  <div class="faq-grid">
+    <h2 class="scene-title" id="faq-title">أسئلة بتتكرر</h2>
+    <div>
+      <details open><summary>أقل مدة إقامة كم؟<i aria-hidden="true"></i></summary><p class="answer">الحد الأدنى للإقامة 3 ليالٍ. موعد المغادرة الأساسي الساعة 12 ظهرًا، ويمكن طلب تمديده لبضع ساعات بالتنسيق المسبق وحسب التوفر.</p></details>
+      <details><summary>في خصم للإقامة الطويلة؟<i aria-hidden="true"></i></summary><p class="answer">نعم، إقامة شهرية وطويلة الأمد بأسعار خاصة وخصومات ذهبية. اسألنا على واتساب عن مدتك.</p></details>
+      <details><summary>هل يُسمح بإقامة غير المتزوجين؟<i aria-hidden="true"></i></summary><p class="answer">لا. سياستنا عائلية، ولا يُسمح بإقامة غير المتزوجين معًا. الشقق مناسبة للعائلات ورجال الأعمال والإقامة الطبية.</p></details>
+      <details><summary>وين الشقق بالضبط؟<i aria-hidden="true"></i></summary><p class="answer">في عمّان، منطقة الشميساني بجانب العبدلي، والمستشفى التخصصي على بعد 8 دقائق مشيًا.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- CLOSING -->
+<section class="closing wrap" aria-labelledby="close-title">
+  <h2 id="close-title">إقامتك في عمّان، <span>قريبة من علاجك</span></h2>
+  <p>كل شقة 220 م² وتتسع لـ 7 إلى 8 أشخاص. احجز من الموقع أو اكتبلنا على واتساب.</p>
+  <div class="cta-group">
+    <a class="btn btn-gold btn-hero" href="https://wa.me/962789000444" target="_blank" rel="noopener">احجز عبر واتساب</a>
+  </div>
+  <div class="contact"><span>+962 78 900 0444</span><span>info@hijazi-apartments.com</span></div>
+</section>
+</main>
+
+<footer class="wrap"><span>© 2026 HIJAZI Apartments، عمّان، الأردن</span><span>نسخة تجريبية مستوحاة من تصميم Reactive Resume المفتوح المصدر</span></footer>
+
+<dialog class="lb" id="lb" aria-label="عرض الصورة">
+  <div class="bar"><span id="lbCap"></span><button class="icon-btn" id="lbClose" type="button" aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <img id="lbImg" alt="">
+</dialog>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wide = matchMedia('(min-width: 900px)');
+
+  /* Facts that gather into the living room: [text, kind, x, y, tx, ty, rotate, scale, depth, size, wideOnly] */
+  const F = [
+    ['3 غرف نوم','k-ar','-30vw','-28vh','-6vw','-14vh','-4deg',1,.9,'2.2vw'],
+    ['إنترنت Fiber','k-pill gold-fill','-39vw','4vh','-4vw','2vh','-8deg',1.1,1.2],
+    ['الشميساني','k-gold','41vw','20vh','6vw','10vh','-3deg',1,.5,'2.4vw'],
+    ['220 m²','k-big','-17vw','33vh','-2vw','12vh','4deg',1,1,'2.8vw'],
+    ['موقف داخلي','k-pill','21vw','37vh','4vw','14vh','10deg',1.1,1.3],
+    ['CHECK-OUT 12:00','k-mono','-44vw','-12vh','-7vw','-4vh','0deg',1,.3,null,1],
+    ['بجانب العبدلي','k-ar','10vw','-40vh','1vw','-11vh','-2deg',1,.6,'1.5vw'],
+    ['AMMAN · JORDAN','k-mono','-9vw','-43vh','-3vw','-16vh','2deg',1,.35,null,1],
+    ['7–8','k-big','39vw','3vh','5vw','1vh','-6deg',1,.8,'2.6vw'],
+    ['تدفئة مركزية','k-ar','-27vw','23vh','-5vw','8vh','3deg',1,.7,'1.7vw'],
+    ['تنظيف مجاني','k-pill','6vw','42vh','0vw','16vh','-5deg',1.1,1.1],
+    ['650 m','k-mono','25vw','29vh','4vw','9vh','2deg',1,.4],
+    ['3 حمامات','k-ar','-44vw','38vh','-6vw','15vh','-7deg',1,.8,'1.9vw',1],
+    ['5 مكيفات','k-gold','44vw','38vh','6vw','13vh','-4deg',1,1,'2vw'],
+    ['غرفة ضيوف','k-ar','-38vw','-38vh','-5vw','-13vh','4deg',1,.5,'1.6vw'],
+    ['MIN. 3 NIGHTS','k-mono','-26vw','43vh','-3vw','16vh','0deg',1,.3,null,1],
+    ['مطبخ مجهز','k-ar','30vw','45vh','5vw','17vh','-2deg',1,.6,'1.5vw',1],
+    ['خصم شهري','k-pill','-13vw','-33vh','-2vw','-10vh','7deg',1.1,1.2]
+  ];
+  const frag = document.getElementById('fragments');
+  F.forEach(([t,k,x,y,tx,ty,r,s,z,fs,wo]) => {
+    const el = document.createElement('span');
+    el.className = 'frag ' + k + (wo ? ' wide-only' : '');
+    el.textContent = t; el.dir = 'auto';
+    el.style.cssText = `--x:${x};--y:${y};--tx:${tx};--ty:${ty};--r:${r};--s:${s};--z:${z}` + (fs ? `;--fs:${fs}` : '');
+    frag.appendChild(el);
+  });
+
+  /* Rooms */
+  const R = [['living','الصالة'],['bedroom','غرفة النوم'],['kitchen','المطبخ'],['balcony','البلكونة'],['guest','غرفة الضيوف'],['bath','الحمام']];
+  const deck = document.getElementById('deck'), idx = document.getElementById('indexList');
+  const tilts = ['-1.5deg','1.2deg','-.6deg','2deg','-2deg','.8deg'];
+  R.forEach(([f,cap],i) => {
+    const n = String(i+1).padStart(2,'0');
+    const li = document.createElement('li');
+    li.style.setProperty('--i', i); li.style.setProperty('--tilt', tilts[i]);
+    li.innerHTML = `<figure><div class="photo" data-full="img/${f}.webp" data-cap="${cap}" role="button" tabindex="0" aria-label="تكبير: ${cap}"><img src="img/${f}.webp" alt="${cap} في إحدى شقق حجازي" loading="lazy"></div><figcaption><b>${n}</b><span>${cap}</span></figcaption></figure>`;
+    deck.appendChild(li);
+    const r = document.createElement('li'); r.innerHTML = `<b>${n}</b><span>${cap}</span>`; idx.appendChild(r);
+  });
+  const deckItems = [...deck.children], idxItems = [...idx.children];
+
+  /* Scroll engine: one rAF-throttled listener writes --p; only transform and opacity animate */
+  const pins = [...document.querySelectorAll('[data-pin]')];
+  const hosp = document.getElementById('hospitals'), rooms = document.getElementById('rooms');
+  const sp = document.getElementById('sp');
+  let ticking = false;
+  function update(){
+    ticking = false;
+    const vh = innerHeight;
+    for (const s of pins){
+      const r = s.getBoundingClientRect();
+      if (r.bottom < -vh || r.top > vh * 2) continue;
+      const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - vh)));
+      s.style.setProperty('--p', p.toFixed(4));
+      if (s === hosp){
+        const step = String(Math.min(3, Math.floor(p * 4)));
+        if (hosp.dataset.step !== step) hosp.dataset.step = step;
+      }
+      if (s === rooms && wide.matches){
+        const n = deckItems.length, f = Math.min(n - 1, p * (n - .4));
+        rooms.style.setProperty('--step-f', f.toFixed(3));
+        deckItems.forEach((li,i) => li.style.setProperty('--off', i < n - 1 ? Math.min(1, Math.max(0, f - i)).toFixed(3) : 0));
+        const on = Math.min(n - 1, Math.floor(f + .2));
+        idxItems.forEach((li,i) => li.classList.toggle('on', i === on));
+      }
+    }
+    sp.style.setProperty('--sp', (scrollY / Math.max(1, document.documentElement.scrollHeight - vh)).toFixed(4));
+    markScene();
+  }
+  addEventListener('scroll', () => { if (!ticking){ ticking = true; requestAnimationFrame(update); } }, {passive:true});
+  addEventListener('resize', update);
+  wide.addEventListener?.('change', () => { if (!wide.matches) deckItems.forEach(li => li.style.removeProperty('--off')); update(); });
+
+  const stage = document.getElementById('heroStage');
+  if (reduce) stage.style.setProperty('--ld', 1); else setTimeout(() => stage.style.setProperty('--ld', 1), 150);
+  if (!reduce && matchMedia('(pointer: fine)').matches){
+    stage.addEventListener('pointermove', e => {
+      stage.style.setProperty('--mx', ((e.clientX / innerWidth) - .5).toFixed(3));
+      stage.style.setProperty('--my', ((e.clientY / innerHeight) - .5).toFixed(3));
+    });
+  }
+
+  const sceneNow = document.getElementById('sceneNow');
+  const links = [...document.querySelectorAll('.top-nav a')];
+  const scenes = [...document.querySelectorAll('[data-scene-name]')];
+  let last = null;
+  function markScene(){
+    const mid = innerHeight * .45; let cur = scenes[0];
+    for (const s of scenes){ if (s.getBoundingClientRect().top <= mid) cur = s; }
+    if (cur === last) return; last = cur;
+    sceneNow.textContent = cur.dataset.sceneName;
+    links.forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#' + cur.id ? 'true' : 'false'));
+  }
+  update();
+
+  const step = dir => { const w = deck.children[0].getBoundingClientRect().width + 14; deck.scrollBy({left: dir * w, behavior: reduce ? 'auto' : 'smooth'}); };
+  document.getElementById('prev').onclick = () => step(1);
+  document.getElementById('next').onclick = () => step(-1);
+  deck.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
+
+  if (!reduce && 'IntersectionObserver' in window){
+    const io = new IntersectionObserver(es => es.forEach(en => {
+      if (!en.isIntersecting) return; io.unobserve(en.target);
+      const el = en.target, n = +el.dataset.count, sup = el.querySelector('sup'), t0 = performance.now();
+      const tick = t => { const k = Math.min(1, (t - t0) / 900); el.firstChild.nodeValue = Math.round(n * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+    }), {threshold:.6});
+    document.querySelectorAll('[data-count]').forEach(el => io.observe(el));
+  }
+
+  const lb = document.getElementById('lb'), lbImg = document.getElementById('lbImg'), lbCap = document.getElementById('lbCap');
+  function open(el){ if (!lb.showModal) return; lbImg.src = el.dataset.full; lbImg.alt = el.dataset.cap; lbCap.textContent = el.dataset.cap; lb.showModal(); }
+  document.addEventListener('click', e => { const el = e.target.closest('[data-full]'); if (el) open(el); });
+  document.addEventListener('keydown', e => { const el = e.target.closest?.('[data-full]'); if (el && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); open(el); } });
+  document.getElementById('lbClose').onclick = () => lb.close();
+  lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
+})();
+</script>
