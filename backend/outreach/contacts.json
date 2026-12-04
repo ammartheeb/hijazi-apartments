@@ -290,5 +290,140 @@
     "source": "https://www.eshfaa.com/en/contact-us/",
     "checked": "2026-12-02",
     "note": "Digital medical tourism company (analysis, radiology, surgery coordination)"
+  },
+  {
+    "org": "Dar Al-Shifa Medical Tourism",
+    "email": "info@daralshifa-health.com",
+    "type": "agency",
+    "lang": "ar",
+    "source": "http://daralshifa-health.com/ar/index.html",
+    "checked": "2026-12-04",
+    "note": "Baghdad, Iraq; sends critical patients abroad (India, Turkey, Germany, Lebanon...); Jordan not named; site footer 2019"
+  },
+  {
+    "org": "MEDI TOUR",
+    "email": "info@meditour-me.com",
+    "type": "agency",
+    "lang": "ar",
+    "source": "https://www.meditour-me.com/about-meditour/",
+    "checked": "2026-12-04",
+    "note": "Beirut with a Baghdad office; MENA patients seeking treatment abroad; Jordan not named (email decoded from Cloudflare on their page)"
+  },
+  {
+    "org": "Al-Zaabi Travel",
+    "email": "info@elzaabytransport.com",
+    "type": "agency",
+    "lang": "ar",
+    "source": "https://elzaabytransport.com/%D9%85%D9%83%D8%A7%D8%AA%D8%A8-%D8%B3%D9%81%D8%B1%D9%8A%D8%A7%D8%AA-%D9%85%D9%86-%D8%B9%D9%85%D8%A7%D9%86-%D8%A5%D9%84%D9%89-%D8%AF%D9%85%D8%B4%D9%82/",
+    "checked": "2026-12-04",
+    "note": "Syria; Damascus-Amman transport for patients treated in Jordan (names Jordan)"
+  },
+  {
+    "org": "Alamelway Medical",
+    "email": "info@alamelway.com",
+    "type": "agency",
+    "lang": "ar",
+    "source": "https://alamelway.com/en/",
+    "checked": "2026-12-04",
+    "note": "Riyadh, Saudi Arabia; treatment abroad for Saudi and Gulf patients (Germany/Europe); Jordan not named"
+  },
+  {
+    "org": "HEALTRA",
+    "email": "info@healtra.co",
+    "type": "agency",
+    "lang": "ar",
+    "source": "https://healtra.co/healthcare-tourism-company-ksa/",
+    "checked": "2026-12-04",
+    "note": "Saudi Arabia; outbound referral (Germany, Turkey, India, UAE...); Jordan not named"
+  },
+  {
+    "org": "MCI Medical Coordination",
+    "email": "info@mci.med.sa",
+    "type": "agency",
+    "lang": "ar",
+    "source": "https://mci.med.sa/medical-tourism",
+    "checked": "2026-12-04",
+    "note": "Riyadh, Saudi Arabia; treatment abroad case by case; Jordan not named"
+  },
+  {
+    "org": "Mosook Travel & Tourism",
+    "email": "info@mosooktravel.com",
+    "type": "agency",
+    "lang": "ar",
+    "source": "https://mosooktravel.com/en/medical",
+    "checked": "2026-12-04",
+    "note": "Jubail, Saudi Arabia; licensed agency with medical travel coordination abroad, country chosen by the patient"
+  },
+  {
+    "org": "Enjaz Al Ittihad Travel & Tourism",
+    "email": "info@enjaztravels.com",
+    "type": "agency",
+    "lang": "ar",
+    "source": "https://enjaztrips.com/service/medical-tourism/",
+    "checked": "2026-12-04",
+    "note": "Ajman, UAE; international medical tourism (Germany, Thailand, Turkey, India); Jordan not named"
+  },
+  {
+    "org": "Al-Waseet Travel and Tourism Services",
+    "email": "info@alwaseettravel.com",
+    "type": "agency",
+    "lang": "ar",
+    "source": "https://alwaseettravel.com/health-wellness-travel/medical-tourism/",
+    "checked": "2026-12-04",
+    "note": "Kuwait City; medical tourism to Turkey, India, Thailand, Europe and the Middle East"
+  },
+  {
+    "org": "One Life International",
+    "email": "Info@onelife-international.com",
+    "type": "agency",
+    "lang": "ar",
+    "source": "https://www.onelife-international.com/international-patient-services-oman",
+    "checked": "2026-12-04",
+    "note": "Muscat, Oman; treatment outside Oman (India, Thailand, Germany, Turkey); Jordan not named"
+  },
+  {
+    "org": "Tihama Office",
+    "email": "info@tihamahr.com",
+    "type": "agency",
+    "lang": "ar",
+    "source": "https://www.tehama-office.com/%D8%B9%D9%86-%D8%A7%D9%84%D8%B3%D9%8A%D8%A7%D8%AD%D8%A9-%D8%A7%D9%84%D8%B9%D9%84%D8%A7%D8%AC%D9%8A%D8%A9",
+    "checked": "2026-12-04",
+    "note": "Hodeidah, Yemen; medical visas and treatment programmes to India and Jordan (names Jordan)"
+  },
+  {
+    "org": "Al-Hajer Al-Aswad Travel and Tourism",
+    "email": "info@alhajer-alaswad.com",
+    "type": "agency",
+    "lang": "ar",
+    "source": "https://www.alhajer-alaswad.com/service/Medical-visas",
+    "checked": "2026-12-04",
+    "note": "Sana'a, Yemen; medical visas for patients treated abroad (India, Egypt); Jordan not named"
+  },
+  {
+    "org": "Falcon Travel",
+    "email": "admin@fttye.com",
+    "type": "agency",
+    "lang": "ar",
+    "source": "https://fttye.com/visa-details.html",
+    "checked": "2026-12-04",
+    "note": "Sana'a, Yemen; Jordan visas incl. medical appointments; agent of a Jordanian health-services company"
+  },
+  {
+    "org": "Sudacure",
+    "email": "contact@sudacure.com",
+    "type": "agency",
+    "lang": "ar",
+    "source": "https://sudacure.com/",
+    "checked": "2026-12-04",
+    "note": "Khartoum, Sudan; travel and treatment abroad (Egypt, India, Thailand, UAE, Germany, Spain)"
+  },
+  {
+    "org": "Sila Med Care",
+    "email": "info@silamedcare.com",
+    "type": "agency",
+    "lang": "ar",
+    "source": "https://silamedcare.com/",
+    "checked": "2026-12-04",
+    "note": "Port Sudan, Sudan; treatment coordination in India for Sudan, Gulf, Iraq patients"
   }
 ]
