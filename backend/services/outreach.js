@@ -62,7 +62,8 @@ function validateContacts(contacts) {
         seen.add(email);
         if (!contact.org) errors.push(`#${index} missing org`);
         if (!CONTACT_TYPES.has(contact.type)) errors.push(`#${index} bad type`);
-        if (!["en", "ar"].includes(contact.lang)) errors.push(`#${index} bad lang`);
+        if (!["en", "ar", "fr"].includes(contact.lang)) errors.push(`#${index} bad lang`);
+        if (contact.lang === "fr" && contact.type !== "agency") errors.push(`#${index} fr is only for agencies`);
         if (!/^https?:\/\//.test(String(contact.source || ""))) errors.push(`#${index} missing source`);
     });
     return errors;
@@ -222,6 +223,25 @@ const AGENCY_COPY = {
         followupSubject: "Follow-up: {subject}",
         followupBody: "A short follow-up on our message last week: we offer your office a 10% commission on every patient or companion who stays with us through you, paid after the stay. We have more than 20 furnished apartments of different sizes in Shmeisani, Amman, close to the main hospitals, with discounts on lab tests, radiology and hospitals, and no payment before arrival. If you have already replied, thank you, and please ignore this note.",
         optOut: COPY.en.optOut
+    },
+    /* الفرنسي لمكاتب المغرب العربي (تونس والجزائر والمغرب): نفس النص العربي. أسماء المستشفيات بالإنجليزي لأنها أسماؤها الرسمية،
+       والرابط للصفحة الإنجليزية لأن الموقع ما فيه فرنسي. */
+    fr: {
+        subject: "Partenariat : hébergement de vos patients et de leurs accompagnants à Amman, commission de 10 %",
+        greeting: "À l'attention de l'équipe {org},",
+        body: [
+            "Madame, Monsieur,",
+            "Nous sommes HIJAZI Apartments, dans le quartier de Shmeisani à Amman (Jordanie), à proximité des principaux hôpitaux de la ville. Nous disposons de plus de 20 appartements meublés de tailles très variées, adaptés à tous les groupes, du patient avec un accompagnant à la grande famille.",
+            "Nous vous proposons de collaborer pour l'hébergement des patients et des accompagnants que vous envoyez en Jordanie, avec une commission de 10 % sur chaque réservation qui nous parvient par votre intermédiaire. La commission est versée après le séjour du client, une fois confirmé qu'il est venu par votre intermédiaire.",
+            "Ce que nous offrons à vos patients :\n- Nos appartements haut de gamme font 220 m², avec 3 chambres et 3 salles de bain, et accueillent 7 à 8 personnes.\n- 50 % de réduction sur les analyses de laboratoire, 30 % sur la radiologie et jusqu'à 15 % dans les hôpitaux d'Amman, que nous organisons nous-mêmes avec les médecins.\n- Des fauteuils roulants entre le parking et l'appartement, une place de parking intérieure privée, le ménage gratuit, Internet par fibre optique, une cuisine équipée et une buanderie.\n- Aucun paiement ni acompte avant l'arrivée, et annulation ou modification gratuites.",
+            "Tarifs mensuels pour les longs séjours :\n- 1 mois : 3 250 JOD\n- Réservation de 6 mois : 2 500 JOD par mois\n- Réservation d'un an : 2 000 JOD par mois",
+            "Hôpitaux proches :\n- À pied : Specialty Hospital 8 minutes, Shmeisani Hospital 13 minutes, Palestine Hospital 20 minutes.\n- En voiture : Istishari Hospital environ 4 minutes, Gardens Hospital environ 5, Islamic Hospital environ 6, King Hussein Cancer Center environ 6, Arab Medical Center environ 6, Al Khalidi Hospital environ 6, Jordan University Hospital environ 6, Jordan Hospital environ 7, Abdali Hospital environ 7.\n- Les durées sont approximatives ; en voiture, elles dépendent de la circulation.",
+            `WhatsApp : ${PHONE}\nSite (en anglais) : ${SITE_URL}/apartments-medical-amman-en.html`
+        ],
+        signature: "Cordialement,\nHIJAZI Apartments, Amman\nRue Youssef Ben Tachfine, Shmeisani, Amman, Jordanie",
+        followupSubject: "Relance : {subject}",
+        followupBody: "Une courte relance de notre message de la semaine dernière : nous proposons à votre agence une commission de 10 % sur chaque patient ou accompagnant qui séjourne chez nous par votre intermédiaire, versée après le séjour. Nous disposons de plus de 20 appartements meublés de différentes tailles à Shmeisani, Amman, près des principaux hôpitaux, avec des réductions sur les analyses, la radiologie et les hôpitaux, et aucun paiement avant l'arrivée. Si vous nous avez déjà répondu, merci, et veuillez ignorer ce message.",
+        optOut: "Si vous ne souhaitez plus recevoir nos messages, utilisez ce lien et nous ne vous écrirons plus :"
     }
 };
 

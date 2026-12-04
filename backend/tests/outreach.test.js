@@ -192,11 +192,11 @@ test("unsubscribes within two minutes of sending (link scanners) are restored; l
 });
 
 test("agency email: 10% commission paid after the stay, 20+ apartments, every hospital, prices, opt-out", () => {
-    for (const lang of ["ar", "en"]) {
+    for (const lang of ["ar", "en", "fr"]) {
         for (const kind of ["first", "followup"]) {
             const { subject, text, html } = buildOutreachEmail(contact("a@x.org", { lang, type: "agency", org: "Org <b>" }), kind, "https://api.example/u?t=1");
-            assert.match(subject, /10%/);
-            assert.match(text, /10%/);
+            assert.match(subject, /10 ?%/);
+            assert.match(text, /10 ?%/);
             assert.match(text, /20/);
             assert.doesNotMatch(text, /\b8 (apartments|شقق)/);
             assert.ok(text.includes("https://api.example/u?t=1"));
@@ -204,13 +204,22 @@ test("agency email: 10% commission paid after the stay, 20+ apartments, every ho
             assert.ok(!html.includes("<b>"));
             assert.doesNotMatch(text, /netflix|youtube|families only|كهرباء/i);
             if (kind === "first") {
-                for (const price of ["3,250", "2,500", "2,000"]) assert.ok(text.includes(price));
+                const prices = lang === "fr" ? ["3 250", "2 500", "2 000"] : ["3,250", "2,500", "2,000"];
+                for (const price of prices) assert.ok(text.includes(price), `${lang} ${price}`);
                 const hospitals = lang === "ar"
                     ? ["التخصصي", "الشميساني", "فلسطين", "الاستشاري", "الحدائق", "الإسلامي", "الحسين للسرطان", "العربي الطبي", "الخالدي", "الجامعة الأردنية", "مستشفى الأردن", "العبدلي"]
                     : ["Specialty", "Shmeisani", "Palestine", "Istishari", "Gardens", "Islamic", "King Hussein", "Arab Medical", "Khalidi", "Jordan University", "Jordan Hospital", "Abdali"];
                 for (const name of hospitals) assert.ok(text.includes(name), `${lang} ${name}`);
-                assert.match(text, lang === "ar" ? /بعد إقامة الضيف/ : /paid after the guest's stay/);
+                assert.match(text, { ar: /بعد إقامة الضيف/, en: /paid after the guest's stay/, fr: /versée après le séjour/ }[lang]);
             }
         }
     }
+});
+
+test("French is accepted only for agency contacts and renders left-to-right", () => {
+    assert.deepEqual(validateContacts([contact("a@x.org", { type: "agency", lang: "fr" })]), []);
+    assert.equal(validateContacts([contact("b@x.org", { type: "embassy", lang: "fr" })]).length, 1);
+    const { html, text } = buildOutreachEmail(contact("a@x.org", { type: "agency", lang: "fr" }), "first", "https://api.example/u?t=1");
+    assert.match(html, /dir="ltr"/);
+    assert.match(text, /Madame, Monsieur/);
 });

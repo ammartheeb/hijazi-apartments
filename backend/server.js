@@ -160,7 +160,7 @@ const outreachRunner = createOutreachRunner({
     notifyOwner: sendOutreachSummaryEmail
 });
 
-const UNSUBSCRIBE_INVALID_TEXT = "This link is not valid. Reply to our email and we will remove you.\nالرابط غير صالح. ردّوا على رسالتنا وسنحذفكم من القائمة.";
+const UNSUBSCRIBE_INVALID_TEXT = "This link is not valid. Reply to our email and we will remove you.\nالرابط غير صالح. ردّوا على رسالتنا وسنحذفكم من القائمة.\nCe lien n'est pas valide. Répondez à notre message et nous vous retirerons de la liste.";
 
 /* GET ما بيلغي شي: برامج فحص الروابط بالسفارات والمنظمات بتفتح كل رابط بالإيميل لحالها،
    فكانت تلغي اشتراك الجهة بدون ما حدا يضغط. الإلغاء بس بـ POST: زر بالصفحة، أو زر الإلغاء بالجيميل (One-Click). */
@@ -171,8 +171,9 @@ function outreachUnsubscribePage(email) {
 <body><main class="card"><h1>Unsubscribe / إلغاء الاشتراك</h1>
 <p>Stop emails from HIJAZI Apartments to <b dir="ltr">${safe}</b>?</p>
 <p class="ar">هل تريدون إيقاف رسائل شقق حجازي المفروشة إلى هذا العنوان؟</p>
-<form method="post"><button type="submit">Unsubscribe · إلغاء الاشتراك</button></form>
-<small>If you did not mean to unsubscribe, just close this page. / إن لم تقصدوا ذلك، أغلقوا الصفحة فقط.</small></main></body></html>`;
+<p lang="fr">Ne plus recevoir les messages de HIJAZI Apartments à cette adresse ?</p>
+<form method="post"><button type="submit">Unsubscribe · إلغاء الاشتراك · Se désabonner</button></form>
+<small>If you did not mean to unsubscribe, just close this page. / إن لم تقصدوا ذلك، أغلقوا الصفحة فقط. / Sinon, fermez simplement cette page.</small></main></body></html>`;
 }
 
 function handleOutreachUnsubscribeGet(req, res) {
@@ -186,7 +187,7 @@ function handleOutreachUnsubscribeGet(req, res) {
 async function handleOutreachUnsubscribe(req, res) {
     const ok = await outreachRunner.unsubscribe(req.query.e, req.query.t).catch(() => false);
     res.status(ok ? 200 : 400).type("text/plain; charset=utf-8").send(ok
-        ? "You have been unsubscribed. We will not email you again.\nتم إلغاء الاشتراك، ولن نراسلكم مجددًا.\n\nHIJAZI Apartments"
+        ? "You have been unsubscribed. We will not email you again.\nتم إلغاء الاشتراك، ولن نراسلكم مجددًا.\nVous êtes désabonné(e). Nous ne vous écrirons plus.\n\nHIJAZI Apartments"
         : UNSUBSCRIBE_INVALID_TEXT);
 }
 app.get("/outreach/unsubscribe", handleOutreachUnsubscribeGet);
