@@ -223,3 +223,25 @@ test("French is accepted only for agency contacts and renders left-to-right", ()
     assert.match(html, /dir="ltr"/);
     assert.match(text, /Madame, Monsieur/);
 });
+
+test("health, charity and travel emails: right text per type, facts, prices, opt-out, no invented claims", () => {
+    const cases = [["health", "ar"], ["health", "en"], ["charity", "ar"], ["charity", "en"], ["travel", "ar"], ["travel", "en"], ["travel", "fr"]];
+    for (const [type, lang] of cases) {
+        for (const kind of ["first", "followup"]) {
+            const { subject, text, html } = buildOutreachEmail(contact("a@x.org", { type, lang, org: "Org <b>" }), kind, "https://api.example/u?t=1");
+            assert.ok(text.includes("https://api.example/u?t=1"), `${type} ${lang} ${kind} opt-out`);
+            assert.ok(text.includes("+962 78 900 0444"));
+            assert.match(text, /20/);
+            assert.ok(!html.includes("<b>"));
+            assert.doesNotMatch(text, /netflix|youtube|families only|كهرباء|undefined/i);
+            assert.equal(/10 ?%/.test(subject), type === "travel", `${type} ${lang} commission only for travel agencies`);
+            if (kind === "first") {
+                const prices = lang === "fr" ? ["3 250", "2 500", "2 000"] : ["3,250", "2,500", "2,000"];
+                for (const price of prices) assert.ok(text.includes(price), `${type} ${lang} ${price}`);
+                if (type !== "travel") assert.match(text, lang === "ar" ? /التخصصي[\s\S]*العبدلي/ : /Specialty[\s\S]*Abdali/);
+            }
+        }
+    }
+    assert.deepEqual(validateContacts([contact("t@x.org", { type: "travel", lang: "fr" })]), []);
+    assert.equal(validateContacts([contact("h@x.org", { type: "health", lang: "fr" })]).length, 1);
+});

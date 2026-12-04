@@ -3029,7 +3029,7 @@ reminderTimer.unref();
 /* نص كل نسخة انبعتت اليوم (نوع الجهة + اللغة + أولى أو متابعة) مرة وحدة، عشان المالك يشوف شو وصلهم.
    رابط إلغاء الاشتراك مستبدل بنص، عشان المالك ما يلغي اشتراك جهة بالغلط. */
 function outreachSamples(sent) {
-    const typeNames = { embassy: "السفارات", un: "الأمم المتحدة", ngo: "المنظمات", rights: "المنظمات الحقوقية", agency: "المكاتب" };
+    const typeNames = { embassy: "السفارات", un: "الأمم المتحدة", ngo: "المنظمات", rights: "المنظمات الحقوقية", agency: "مكاتب السياحة العلاجية", health: "المكاتب الصحية بالسفارات", charity: "الجمعيات", travel: "مكاتب السفر" };
     const seen = new Map();
     for (const item of sent) {
         const key = `${item.contact.type}|${item.contact.lang}|${item.kind}`;
